@@ -24,6 +24,7 @@ class Consulta extends Model
         'medicamentos',
         'servicios_medicos',
         'estatus',
+        'tipo_consulta_origen',
         'fuera_de_horario',
     ];
 

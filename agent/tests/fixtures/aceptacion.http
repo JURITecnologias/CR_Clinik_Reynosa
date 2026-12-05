@@ -1,0 +1,146 @@
+# Colección REST Client (VS Code) para pruebas manuales de la API.
+# No es un archivo Markdown; no requiere aprobación QMD.
+#
+# 1. Instalar la extensión "REST Client" en VS Code.
+# 2. Ajustar las variables de abajo.
+# 3. Los tokens son base64 de "nombre:contraseña". Se obtienen con POST /login
+#    (campo token) o con:
+#    [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("doctorUser:<password>"))
+# 4. NO guardar tokens ni contraseñas reales en este archivo.
+
+@api = http://127.0.0.1:8000/api
+# Docker: @api = http://localhost:8090/bkend/public/api
+
+@doctorToken = CAMBIAR_TOKEN_DOCTOR
+@nurseToken = CAMBIAR_TOKEN_ENFERMERA
+@adminToken = CAMBIAR_TOKEN_ADMIN
+
+@consultaId = 1
+@emergenciaId = 2
+@pacienteId = 1
+@pacienteSinHistorialId = 2
+@doctorId = 1
+@doctor2Id = 3
+@doctorUserId = 2
+@curacionesId = 13
+@rayosXId = 7
+@ordenId = 1
+
+### Perfil del doctor
+GET {{api}}/profile
+Authorization: Basic {{doctorToken}}
+
+### Login (opcional; copiar el token de la respuesta)
+POST {{api}}/login
+Content-Type: application/json
+
+{
+  "email": "doctor@example.com",
+  "password": "CAMBIAR_PASSWORD"
+}
+
+### Crear consulta normal
+# @name crearConsulta
+POST {{api}}/consultas
+Authorization: Basic {{doctorToken}}
+Content-Type: application/json
+
+{
+  "paciente_id": {{pacienteId}},
+  "doctor_id": {{doctorId}},
+  "fecha_consulta": "2026-12-05T12:00:00.000Z",
+  "motivo_consulta": "Consulta de aceptación",
+  "diagnostico": "Diagnóstico de aceptación",
+  "estatus": "abierta",
+  "temperatura": 36.5,
+  "frecuencia_cardiaca": 80,
+  "frecuencia_respiratoria": 18,
+  "presion_arterial": "120/80",
+  "saturacion_oxigeno": 98,
+  "peso": 70,
+  "talla": 1.70,
+  "medicamentos": [],
+  "servicios_medicos": [],
+  "motivos_consulta": []
+}
+
+### Actualizar servicios de la consulta (enfermería + no enfermería)
+PUT {{api}}/consultas/{{consultaId}}
+Authorization: Basic {{doctorToken}}
+Content-Type: application/json
+
+{
+  "motivo_consulta": "Consulta de aceptación",
+  "diagnostico": "Diagnóstico de aceptación",
+  "estatus": "abierta",
+  "medicamentos": [],
+  "servicios_medicos": [
+    {
+      "id": {{curacionesId}},
+      "nombre": "Curaciones",
+      "categoria": "enfermeria",
+      "solicitud": "Limpieza de herida"
+    },
+    {
+      "id": {{rayosXId}},
+      "nombre": "Rayos X",
+      "categoria": "medico",
+      "solicitud": "Estudio externo"
+    }
+  ]
+}
+
+### Crear orden (repetir para probar idempotencia)
+POST {{api}}/ordenes-clinicas
+Authorization: Basic {{doctorToken}}
+Content-Type: application/json
+
+{
+  "consulta_id": {{consultaId}},
+  "paciente_id": {{pacienteId}},
+  "doctor_id": {{doctorId}},
+  "estado": "pendiente",
+  "servicios_solicitados": [
+    {
+      "id": {{curacionesId}},
+      "nombre": "Curaciones",
+      "categoria": "enfermeria",
+      "solicitud": "Limpieza de herida"
+    }
+  ],
+  "fecha_orden": "2026-12-05",
+  "observaciones": "Orden de aceptación",
+  "user_id": {{doctorUserId}}
+}
+
+### Listar órdenes de una consulta (como enfermera)
+GET {{api}}/ordenes-clinicas?consulta_id={{consultaId}}&per_page=20
+Authorization: Basic {{nurseToken}}
+
+### Receta por consulta (404 esperado si no existe)
+GET {{api}}/receta-medica/consulta/{{consultaId}}
+Authorization: Basic {{doctorToken}}
+
+### Crear emergencia
+POST {{api}}/consultas/emergencia
+Authorization: Basic {{nurseToken}}
+Content-Type: application/json
+
+{
+  "paciente_id": {{pacienteId}},
+  "doctor_id": {{doctorId}},
+  "fecha_consulta": "2026-12-05T12:00:00.000Z",
+  "motivo_consulta": "Emergencia de aceptación",
+  "estatus": "abierta",
+  "medicamentos": [],
+  "servicios_medicos": [],
+  "motivos_consulta": []
+}
+
+### Consultar consulta (verificar tipo_consulta_origen)
+GET {{api}}/consultas/{{consultaId}}
+Authorization: Basic {{doctorToken}}
+
+### Consultar emergencia (verificar tipo_consulta_origen)
+GET {{api}}/consultas/{{emergenciaId}}
+Authorization: Basic {{nurseToken}}
