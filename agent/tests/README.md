@@ -153,15 +153,38 @@ Un cambio se acepta cuando:
 - B9 se reejecutó con un cuerpo UTF-8 sin BOM. El primer intento del script agregó BOM y el backend no pudo parsear el JSON; se corrigió la prueba, no la aplicación.
 - La consulta de emergencia conserva estatus `abierta` después de “Guardar”; la orden se crea/actualiza correctamente, que es el criterio de la prueba.
 
+## Validación adicional en producción — 2026-12-05
+
+- URL: `https://crclinik.juritecnologias.com`
+- Deployment: run `47561061772`, entorno **prod**, rama `fix/revision-ordenes-clinicas-emergencia`.
+- Migración `tipo_consulta_origen` aplicada (confirmado por el usuario).
+- Paciente sintético: **PACIENTE PRUEBA ACEPTACION** (id 15). No se usaron pacientes reales.
+- Doctor: `MarcoCantu` (user 6, `doctor_info` 2). Enfermera: `enfermeraIA` (user 11).
+- Servicios usados: `Curaciones` (13), `Toma de Tension Arterial` (14), `Rayos X` (7). Consumible: `Gasa 10X10 CM` (4).
+- Registros creados para la prueba: consultas **64-74**; órdenes **24-28**. Quedan identificados con “PRUEBA ACEPTACION”.
+
+| Bloque | Resultado | Evidencia |
+| --- | --- | --- |
+| Backend B1-B12 | **11 PASS + B10 N/A** | Consulta 64; orden 24 idempotente; concurrencia 200+201 con 1 activa; origen `consulta`/`emergencia`; 404/422 de receta; folios 24-25 únicos. |
+| Frontend F1-F10 | **10 PASS** | F1 consulta 68/orden 26; F2 consulta 69/orden 27; F3 consulta 70 sin orden; F4 reimpresión de 26; F5 consulta 73/orden 28 + consumible; F6 consulta 74 sin orden; F7/F8 consulta 71; F9 consulta 72; F10 selector. |
+| **Total producción** | **21 PASS, 1 N/A, 0 FAIL** | Misma matriz que Docker, sobre la URL pública. |
+
+### Observaciones de producción
+
+- El límite de 60 req/min obligó a esperar ~65 s y reintentar F3 y F10; no es un fallo funcional.
+- `GET /api/pacientes/buscar?nombre=...` responde **404 “Paciente no encontrado”**; la petición está siendo capturada por `/pacientes/{id}`. Probablemente queda una caché de rutas vieja o un `routes/api.php` desactualizado en el servidor. Ejecutar `php artisan route:clear` y `php artisan config:clear`, y verificar `php artisan route:list`. La búsqueda de pacientes de la UI puede fallar hasta corregirlo; las pruebas usaron IDs directos.
+- El workflow de deploy escribe `APP_DEBUG=true` en producción; debería ser `false`.
+- El deploy se hizo desde la rama, pero el PR #35 sigue abierto. Si se vuelve a desplegar `main` sin mergear, se revierte el fix.
+
 ## Firma de aceptación
 
 - Ejecutado por: agente OpenCode.
 - Fecha de ejecución: 2026-12-05.
-- Entorno: Docker Compose (`cr_clinik_reynosa-app-1`, `cr_clinik_reynosa-db-1`).
+- Entornos: Docker Compose (`cr_clinik_reynosa-app-1`, `cr_clinik_reynosa-db-1`) y producción (`https://crclinik.juritecnologias.com`).
 - Aprobado por: **Marco A. Cantu Gea**
 - Fecha de aprobación: **2026-12-05**
 - Firma: **/s/ Marco A. Cantu Gea** — registrada por instrucción expresa del usuario en la conversación del 2026-12-05.
-- Observaciones: Matriz B/F ejecutada sin fallos funcionales; 21 PASS, 1 N/A (B10), 0 FAIL. Los reintentos de F4/F5 fueron por el límite de 60 req/min de la API.
+- Observaciones: Matriz B/F ejecutada sin fallos funcionales; **21 PASS, 1 N/A (B10), 0 FAIL** en Docker y **21 PASS, 1 N/A, 0 FAIL** en producción. Los reintentos de F3/F4/F5/F10 fueron por el límite de 60 req/min de la API.
 
 ## Limpieza
 
