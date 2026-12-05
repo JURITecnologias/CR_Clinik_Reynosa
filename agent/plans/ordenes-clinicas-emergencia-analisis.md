@@ -1,6 +1,6 @@
 # Órdenes clínicas en consultas normales y de emergencia — análisis y plan de corrección
 
-**Estado:** aprobado, implementado, matriz Docker y producción ejecutada y firmada (2026-12-05); PR #35 abierto
+**Estado:** aprobado, implementado, matriz Docker y producción (2 deploys) ejecutada y firmada (2026-12-05); PR #35 mergeable
 **Rama de trabajo:** `fix/revision-ordenes-clinicas-emergencia` (creada desde `main` actualizado, HEAD `e7f8686`)
 **Fecha:** 2026-12-05
 **Fuente de verdad consultada:** código de este checkout, base de datos local desechable y pruebas de navegador.
@@ -586,12 +586,13 @@ Ejecución completa del 2026-12-05 en Docker Compose (`http://localhost:8090`), 
 - B1-B12: persistencia, idempotencia, filtro enfermería, validaciones, lectura de enfermería, concurrencia (200+201, una orden), origen, 404/422 de receta, migración de históricos y folios únicos. B10 es N/A porque no se agregó `/finalizar`; se cubre con F5.
 - F1-F10: consulta normal, servicio manual, servicio no enfermería, reimpresión, emergencia con consumible, emergencia sin enfermería, aviso falso de receta, 422 de receta, paciente sin historial y selector de doctor.
 - **Producción** (`https://crclinik.juritecnologias.com`, deploy `47561061772`): misma matriz, **21 PASS, 1 N/A, 0 FAIL**, con paciente sintético `PACIENTE PRUEBA ACEPTACION` (id 15). Detalle en la sección “Validación adicional en producción” de [`agent/tests/README.md`](../tests/README.md#validación-adicional-en-producción--2026-12-05).
+- **Re-ejecución post-merge** (deploy `47563914824`, head `9c22202` con `main` `3a3169d`): **21 PASS, 1 N/A, 0 FAIL**; consultas 75-85 y órdenes 29-33. `/pacientes/buscar` quedó resuelto (200).
 - **Laragon** se usó además para validar el flujo de reimpresión y la reparación de la orden.
 - Incidencias de la ejecución (no de la app): límite de 60 req/min que obligó a reintentar F3/F4/F5/F10; B9 se reejecutó con body UTF-8 sin BOM.
 
 ### Observaciones del entorno de producción
 
-- `GET /api/pacientes/buscar?nombre=...` responde 404 porque la ruta está siendo capturada por `/pacientes/{id}`; revisar caché de rutas (`php artisan route:clear`) o el `routes/api.php` desplegado.
+- `GET /api/pacientes/buscar?nombre=...` respondió 404 en el primer deploy (ruta capturada por `/pacientes/{id}`); **quedó resuelto tras el redeploy** `47563914824` (200).
 - El workflow de deploy escribe `APP_DEBUG=true` en producción; debe cambiarse a `false`.
 - La migración `tipo_consulta_origen` fue aplicada manualmente; el workflow de FTP no ejecuta migraciones.
 

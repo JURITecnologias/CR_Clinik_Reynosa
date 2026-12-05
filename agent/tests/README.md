@@ -172,9 +172,17 @@ Un cambio se acepta cuando:
 ### Observaciones de producción
 
 - El límite de 60 req/min obligó a esperar ~65 s y reintentar F3 y F10; no es un fallo funcional.
-- `GET /api/pacientes/buscar?nombre=...` responde **404 “Paciente no encontrado”**; la petición está siendo capturada por `/pacientes/{id}`. Probablemente queda una caché de rutas vieja o un `routes/api.php` desactualizado en el servidor. Ejecutar `php artisan route:clear` y `php artisan config:clear`, y verificar `php artisan route:list`. La búsqueda de pacientes de la UI puede fallar hasta corregirlo; las pruebas usaron IDs directos.
+- `GET /api/pacientes/buscar?nombre=...` respondió 404 en el primer deploy porque la ruta era capturada por `/pacientes/{id}`. **Quedó resuelto tras el redeploy** `47563914824`: la misma petición ahora responde 200.
 - El workflow de deploy escribe `APP_DEBUG=true` en producción; debería ser `false`.
 - El deploy se hizo desde la rama, pero el PR #35 sigue abierto. Si se vuelve a desplegar `main` sin mergear, se revierte el fix.
+
+### Re-ejecución post-merge — deploy 47563914824
+
+- Deployment: run `47563914824`, entorno **prod**, head `9c22202` (merge de `main` `3a3169d` + fix de órdenes).
+- Resultado: **21 PASS, 1 N/A (B10), 0 FAIL**.
+- Registros nuevos: consultas **75-85**; órdenes **29-33**. Siguen identificados con “PRUEBA ACEPTACION”.
+- Evidencia clave: B1 consulta 75/orden 29; B6 concurrencia 200+201 con 1 activa; B7 emergencia 77; B9 422 con `telefono_doctor` + `diagnostico`; F1 consulta 79/orden 31; F2 consulta 80/orden 32; F3 consulta 81 sin orden; F4 reimpresión de 31; F5 consulta 84/orden 33 + consumible 18; F6 consulta 85 sin orden; F7/F8 consulta 82; F9 consulta 83; F10 selector.
+- Reintentos por rate limit: F3 y F10 (enfermera). No son fallos funcionales.
 
 ## Firma de aceptación
 
@@ -184,7 +192,7 @@ Un cambio se acepta cuando:
 - Aprobado por: **Marco A. Cantu Gea**
 - Fecha de aprobación: **2026-12-05**
 - Firma: **/s/ Marco A. Cantu Gea** — registrada por instrucción expresa del usuario en la conversación del 2026-12-05.
-- Observaciones: Matriz B/F ejecutada sin fallos funcionales; **21 PASS, 1 N/A (B10), 0 FAIL** en Docker y **21 PASS, 1 N/A, 0 FAIL** en producción. Los reintentos de F3/F4/F5/F10 fueron por el límite de 60 req/min de la API.
+- Observaciones: Matriz B/F ejecutada sin fallos funcionales; **21 PASS, 1 N/A (B10), 0 FAIL** en Docker, **21 PASS, 1 N/A, 0 FAIL** en el primer deploy de producción y **21 PASS, 1 N/A, 0 FAIL** en la re-ejecución post-merge (`47563914824`). Los reintentos de F3/F4/F5/F10 fueron por el límite de 60 req/min de la API.
 
 ## Limpieza
 
@@ -192,9 +200,9 @@ Un cambio se acepta cuando:
 - Laragon: eliminar la base `crclinik_aceptacion` y volver a crearla.
 - No borrar ni modificar bases ajenas a la prueba.
 
-## Después de la aprobación
+## Mantenimiento
 
-1. Renombrar los `.md` a `.md`.
-2. Actualizar los enlaces de esta carpeta y del plan.
-3. Agregar `tests/` al índice [`../README.md`](../README.md).
-4. Ejecutar el flujo de indexación de [`../tools/markdown-approval-and-indexing.md`](../tools/markdown-approval-and-indexing.md).
+- Los documentos ya están aprobados e indexados.
+- Si se agregan o corrigen resultados, actualizar esta tabla y refrescar QMD después de la revisión.
+- Mantener los fixtures sin datos reales y los registros de prueba claramente identificados.
+- Para nuevos flujos, agregar el caso B/F correspondiente y actualizar la matriz.
