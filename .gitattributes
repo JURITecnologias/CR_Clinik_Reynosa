@@ -1,1 +1,2 @@
-deploy/*.sh text eol=lf
+# Shell scripts run inside Linux containers: keep LF line endings even on Windows checkouts.
+*.sh text eol=lf
