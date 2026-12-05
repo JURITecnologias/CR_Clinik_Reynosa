@@ -6,6 +6,7 @@
 | `plans/` | Task plans and design notes; see its README. |
 | `prompts/` | Reusable task prompts; see its README. |
 | `resources/` | Supporting reference material, including the four-pass memory review record. |
+| `tests/` | Acceptance test guides and synthetic fixtures for clinical-order and emergency flows. |
 | `tools/` | Tool usage notes, including QMD indexing and the Markdown approval workflow. |
 
 The primary memory is written in English for direct model retrieval. Source identifiers, API names, database fields, UI labels, and role names retain their spelling in the code (mostly Spanish).

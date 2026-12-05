@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Consulta;
 use App\Models\OrdenClinica;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -85,15 +86,15 @@ class OrdenClinicaController extends Controller
         }
     }
 
-    // Crear una nueva orden clínica
+    // Crear una nueva orden clínica (idempotente por consulta)
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'paciente_id' => 'required|exists:pacientes,id',
-            'consulta_id' => 'nullable|exists:consultas,id',
+            'consulta_id' => 'required|exists:consultas,id',
             'estado' => 'in:pendiente,en_proceso,cancelada,completada',
-            'servicios_solicitados' => 'required|array',
-            'doctor_id' => 'nullable|exists:informacion_doctor,id',
+            'servicios_solicitados' => 'required|array|min:1',
+            'doctor_id' => 'required|exists:informacion_doctor,id',
             'fecha_orden' => 'required|date',
             'observaciones' => 'nullable|string',
             'user_id' => 'required|exists:users,id',
@@ -102,25 +103,111 @@ class OrdenClinicaController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
+
         $data = $validator->validated();
-        $data['uuid'] = \Illuminate\Support\Str::uuid()->toString();
+        $servicios = $this->filtrarServiciosEnfermeria($data['servicios_solicitados']);
 
-        //obtenemos el folio de la orden de la configuración del sistema
-        $folioOrden = DB::table('configuracion_sistema')->where('variable', 'folio_orden_clinica')->value('valor');
-        $data['folio_orden'] = is_numeric($folioOrden) ? (int)$folioOrden : 1;
+        if (count($servicios) === 0) {
+            return response()->json([
+                'message' => 'La orden clínica requiere al menos un servicio de enfermería.',
+                'errors' => ['servicios_solicitados' => ['La orden clínica requiere al menos un servicio de enfermería.']],
+            ], 422);
+        }
 
-        $orden = OrdenClinica::create($data);
+        try {
+            [$orden, $creada] = DB::transaction(function () use ($data, $servicios) {
+                // Serializa las solicitudes concurrentes de la misma consulta.
+                Consulta::whereKey($data['consulta_id'])->lockForUpdate()->firstOrFail();
+
+                $ordenActiva = OrdenClinica::where('consulta_id', $data['consulta_id'])
+                    ->whereIn('estado', ['pendiente', 'en_proceso'])
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->first();
+
+                // Si no hay una orden activa, reutilizar la más reciente (aunque esté cerrada)
+                // para no crear otra orden al reimprimir una consulta ya terminada.
+                $ordenExistente = $ordenActiva;
+                if (!$ordenExistente) {
+                    $ordenExistente = OrdenClinica::where('consulta_id', $data['consulta_id'])
+                        ->orderByDesc('id')
+                        ->lockForUpdate()
+                        ->first();
+                }
+
+                $payload = [
+                    'paciente_id' => $data['paciente_id'],
+                    'consulta_id' => $data['consulta_id'],
+                    'doctor_id' => $data['doctor_id'],
+                    'estado' => $data['estado'] ?? 'pendiente',
+                    'servicios_solicitados' => $servicios,
+                    'fecha_orden' => $data['fecha_orden'],
+                    'observaciones' => $data['observaciones'] ?? null,
+                    'user_id' => $data['user_id'],
+                    'atencion_usuario_id' => $data['atencion_usuario_id'] ?? null,
+                ];
+
+                if ($ordenExistente) {
+                    // No reabrir ni modificar una orden ya cerrada desde una reimpresión.
+                    if (!in_array($ordenExistente->estado, ['pendiente', 'en_proceso'], true)) {
+                        return [$ordenExistente, false];
+                    }
+
+                    // No retroceder de en_proceso a pendiente ni borrar a la enfermera asignada.
+                    if (($data['estado'] ?? null) === 'pendiente' && $ordenExistente->estado === 'en_proceso') {
+                        $payload['estado'] = 'en_proceso';
+                    }
+                    if (!array_key_exists('atencion_usuario_id', $data)) {
+                        unset($payload['atencion_usuario_id']);
+                    }
+
+                    $ordenExistente->update($payload);
+                    return [$ordenExistente, false];
+                }
+
+                $config = DB::table('configuracion_sistema')
+                    ->where('variable', 'folio_orden_clinica')
+                    ->lockForUpdate()
+                    ->first();
+
+                $folio = ($config && is_numeric($config->valor)) ? (int) $config->valor : 1;
+
+                $payload['folio_orden'] = $folio;
+                $payload['uuid'] = (string) \Illuminate\Support\Str::uuid();
+
+                $nuevaOrden = OrdenClinica::create($payload);
+
+                if ($config) {
+                    DB::table('configuracion_sistema')
+                        ->where('variable', 'folio_orden_clinica')
+                        ->update(['valor' => $folio + 1]);
+                } else {
+                    DB::table('configuracion_sistema')->insert([
+                        'variable' => 'folio_orden_clinica',
+                        'valor' => (string) ($folio + 1),
+                        'descripcion' => 'Folio de la orden clínica',
+                        'tipo' => 'integer',
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                return [$nuevaOrden, true];
+            });
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Error al crear la orden clínica',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+
         $response = $orden->load(['paciente', 'consulta', 'doctor', 'usuario', 'consumos']);
 
         if ($response->doctor) {
             unset($response->doctor->firma);
         }
 
-        //actualizamos el folio de la orden en la configuración del sistema
-        $nuevoFolio = (is_numeric($folioOrden) ? (int)$folioOrden : 1) + 1;
-        DB::table('configuracion_sistema')->where('variable', 'folio_orden_clinica')->update(['valor' => $nuevoFolio]);
-
-        return response()->json($response, 201);
+        return response()->json($response, $creada ? 201 : 200);
     }
 
     // Mostrar una orden clínica específica
@@ -163,7 +250,25 @@ class OrdenClinicaController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
-        $orden->update($validator->validated());
+
+        $data = $validator->validated();
+        if (array_key_exists('servicios_solicitados', $data)) {
+            $servicios = $this->filtrarServiciosEnfermeria($data['servicios_solicitados']);
+            if (count($servicios) === 0) {
+                return response()->json([
+                    'message' => 'La orden clínica requiere al menos un servicio de enfermería.',
+                    'errors' => ['servicios_solicitados' => ['La orden clínica requiere al menos un servicio de enfermería.']],
+                ], 422);
+            }
+            $data['servicios_solicitados'] = $servicios;
+        }
+
+        // No retroceder una orden que ya está siendo atendida.
+        if (($data['estado'] ?? null) === 'pendiente' && $orden->estado === 'en_proceso') {
+            $data['estado'] = 'en_proceso';
+        }
+
+        $orden->update($data);
         return response()->json($orden->load(['paciente', 'consulta', 'doctor', 'usuario', 'consumos']));
     }
 
@@ -187,5 +292,51 @@ class OrdenClinicaController extends Controller
         }
         $orden->update($validator->validated());
         return response()->json($orden);
+    }
+
+    private function normalizarCategoriaServicio($categoria): string
+    {
+        $categoria = is_string($categoria) ? $categoria : '';
+        $categoria = trim($categoria);
+        $categoria = strtolower($categoria);
+
+        return str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $categoria);
+    }
+
+    private function filtrarServiciosEnfermeria(array $servicios): array
+    {
+        $resultado = [];
+        foreach ($servicios as $servicio) {
+            if (is_array($servicio) && $this->esServicioEnfermeria($servicio)) {
+                $resultado[] = $servicio;
+            }
+        }
+
+        return $resultado;
+    }
+
+    private function esServicioEnfermeria(array $servicio): bool
+    {
+        // Si viene un ID del catálogo, manda la categoría real del catálogo.
+        if (!empty($servicio['id']) && is_numeric($servicio['id'])) {
+            $catalogo = DB::table('servicios_medicos')->where('id', (int) $servicio['id'])->first();
+            if ($catalogo) {
+                return $this->normalizarCategoriaServicio($catalogo->categoria) === 'enfermeria';
+            }
+        }
+
+        if ($this->normalizarCategoriaServicio($servicio['categoria'] ?? '') === 'enfermeria') {
+            return true;
+        }
+
+        $nombre = trim((string) ($servicio['nombre'] ?? ''));
+        if ($nombre !== '') {
+            $catalogo = DB::table('servicios_medicos')->where('nombre', $nombre)->first();
+            if ($catalogo) {
+                return $this->normalizarCategoriaServicio($catalogo->categoria) === 'enfermeria';
+            }
+        }
+
+        return false;
     }
 }
