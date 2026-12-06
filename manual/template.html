@@ -26,7 +26,7 @@
     --danger-soft:#fef2f2;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:auto}
   body{
     margin:0;
     font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
@@ -109,7 +109,8 @@
   .callout.danger{background:var(--danger-soft); border-color:#fecaca; color:#7f1d1d}
   .figure{margin:20px 0 8px}
   .figure img{
-    display:block; width:100%; height:auto; border:1px solid var(--line);
+    display:block; width:100%; height:auto; aspect-ratio:1281 / 886;
+    border:1px solid var(--line);
     border-radius:14px; box-shadow:0 12px 30px rgba(15,23,42,.10); background:#fff;
   }
   .figure figcaption{
@@ -262,7 +263,7 @@
     </div>
 
     <div class="figure">
-      <img src="{{01-login.jpg}}" alt="Pantalla de inicio de sesión del sistema" loading="lazy">
+      <img src="{{01-login.jpg}}" alt="Pantalla de inicio de sesión del sistema">
       <figcaption><b>Pantalla de acceso.</b> Escribe tu correo y contraseña, y presiona <span class="kbd">Sign In</span>.</figcaption>
     </div>
 
@@ -291,7 +292,7 @@
 
     <h3>3.1 Entrar a Consultas y crear una nueva</h3>
     <div class="figure">
-      <img src="{{02-consultas.jpg}}" alt="Módulo de Consultas con el botón Nueva Consulta" loading="lazy">
+      <img src="{{02-consultas.jpg}}" alt="Módulo de Consultas con el botón Nueva Consulta">
       <figcaption><b>Menú Consultas.</b> El botón <span class="kbd">Nueva Consulta</span> está en la esquina superior derecha. Solo aparece para el rol Doctor.</figcaption>
     </div>
 
@@ -300,7 +301,7 @@
 
     <h3>3.2 Seleccionar al paciente</h3>
     <div class="figure">
-      <img src="{{03-buscar-paciente.jpg}}" alt="Búsqueda de paciente por nombre" loading="lazy">
+      <img src="{{03-buscar-paciente.jpg}}" alt="Búsqueda de paciente por nombre">
       <figcaption><b>Búsqueda de paciente.</b> Escribe al menos 3 caracteres y presiona <span class="kbd">Buscar Paciente</span>. Selecciona el paciente correcto con el botón de check.</figcaption>
     </div>
 
@@ -311,7 +312,7 @@
 
     <h3>3.3 Asignar doctor y crear la consulta</h3>
     <div class="figure">
-      <img src="{{04-confirmar-doctor.jpg}}" alt="Confirmación de consulta y selector de doctor" loading="lazy">
+      <img src="{{04-confirmar-doctor.jpg}}" alt="Confirmación de consulta y selector de doctor">
       <figcaption><b>Confirmación.</b> El sistema preselecciona al doctor logueado si tiene perfil. Puedes elegir otro doctor si es necesario. Presiona <span class="kbd">Sí, Crear</span>.</figcaption>
     </div>
 
@@ -322,12 +323,12 @@
 
     <h3>3.4 Datos del paciente e historial</h3>
     <div class="figure">
-      <img src="{{05-consulta-paciente.jpg}}" alt="Pantalla de consulta con datos del paciente y botón Historial Médico" loading="lazy">
+      <img src="{{05-consulta-paciente.jpg}}" alt="Pantalla de consulta con datos del paciente y botón Historial Médico">
       <figcaption><b>Consulta creada.</b> Arriba se muestran nombre, edad/género, fecha de nacimiento y fecha de consulta. El botón <span class="kbd">Historial Médico</span> abre el expediente.</figcaption>
     </div>
 
     <div class="figure">
-      <img src="{{06-historial-paciente.jpg}}" alt="Historial del paciente con pestañas de antecedentes, consultas y órdenes" loading="lazy">
+      <img src="{{06-historial-paciente.jpg}}" alt="Historial del paciente con pestañas de antecedentes, consultas y órdenes">
       <figcaption><b>Historial del paciente.</b> Pestañas: Info. General, Antecedentes, Consultas Previas, Citas Programadas y Órdenes Clínicas. Revisa antecedentes y consultas previas antes de diagnosticar.</figcaption>
     </div>
 
@@ -335,7 +336,7 @@
 
     <h3>3.5 Signos vitales</h3>
     <div class="figure">
-      <img src="{{07-signos-vitales.jpg}}" alt="Sección de signos vitales con campos capturados" loading="lazy">
+      <img src="{{07-signos-vitales.jpg}}" alt="Sección de signos vitales con campos capturados">
       <figcaption><b>Signos vitales.</b> Captura los campos marcados con asterisco. El sistema valida rangos antes de permitir agregar medicamentos o servicios.</figcaption>
     </div>
 
@@ -361,7 +362,7 @@
 
     <h3>3.6 Motivo, diagnóstico e indicaciones</h3>
     <div class="figure">
-      <img src="{{08-motivo-diagnostico.jpg}}" alt="Motivo de consulta, diagnóstico e indicaciones" loading="lazy">
+      <img src="{{08-motivo-diagnostico.jpg}}" alt="Motivo de consulta, diagnóstico e indicaciones">
       <figcaption><b>Motivo y diagnóstico.</b> Captura un motivo descriptivo y un diagnóstico. Las indicaciones son opcionales, pero ayudan al paciente y a enfermería.</figcaption>
     </div>
 
@@ -384,7 +385,7 @@
     </div>
 
     <div class="figure">
-      <img src="{{09-medicamentos.jpg}}" alt="Formulario de medicamentos y tarjeta de medicamento agregado" loading="lazy">
+      <img src="{{09-medicamentos.jpg}}" alt="Formulario de medicamentos y tarjeta de medicamento agregado">
       <figcaption><b>Sección Receta.</b> Captura nombre, dosis, duración y frecuencia; presiona el botón <b>+</b>. El medicamento aparece como tarjeta con el botón de eliminar.</figcaption>
     </div>
 
@@ -430,7 +431,7 @@
     </div>
 
     <div class="figure">
-      <img src="{{10-servicios.jpg}}" alt="Sección Orden Clínica / Servicios Médicos con dos servicios agregados" loading="lazy">
+      <img src="{{10-servicios.jpg}}" alt="Sección Orden Clínica / Servicios Médicos con dos servicios agregados">
       <figcaption><b>Orden Clínica / Servicios Médicos.</b> Captura el servicio y la solicitud; presiona <b>+</b>. En el ejemplo, “Curaciones” es de enfermería y “Rayos X” es médico.</figcaption>
     </div>
 
@@ -489,7 +490,7 @@
     </div>
 
     <div class="figure">
-      <img src="{{11-botones.jpg}}" alt="Botones Guardar Datos de Consulta e Imprimir Receta Médica" loading="lazy">
+      <img src="{{11-botones.jpg}}" alt="Botones Guardar Datos de Consulta e Imprimir Receta Médica">
       <figcaption><b>Botones inferiores.</b> <span class="kbd">Guardar Datos de Consulta</span> guarda el avance; <span class="kbd" style="background:#16a34a;color:#fff;border-color:#15803d">Imprimir Receta Médica</span> termina la consulta y genera la orden clínica.</figcaption>
     </div>
 
@@ -540,7 +541,7 @@
     </div>
 
     <div class="figure">
-      <img src="{{23-ordenes-lista-completa.jpg}}" alt="Listado de órdenes clínicas con estados Pendiente y En proceso" loading="lazy">
+      <img src="{{23-ordenes-lista-completa.jpg}}" alt="Listado de órdenes clínicas con estados Pendiente y En proceso">
       <figcaption><b>Listado de órdenes.</b> Muestra folio, servicios, fecha, doctor, paciente, estado y acciones. Las órdenes nuevas aparecen como <span class="badge b-blue">Pendiente</span>.</figcaption>
     </div>
 
@@ -559,7 +560,7 @@
 
     <h3>Atender una orden</h3>
     <div class="figure">
-      <img src="{{13-orden-detalle.jpg}}" alt="Detalle de la orden clínica con servicios solicitados y consumibles" loading="lazy">
+      <img src="{{13-orden-detalle.jpg}}" alt="Detalle de la orden clínica con servicios solicitados y consumibles">
       <figcaption><b>Detalle de la orden.</b> Muestra paciente, folio, estado, doctor solicitante, servicios de enfermería y la sección de consumibles.</figcaption>
     </div>
     <ol>
@@ -571,7 +572,7 @@
 
     <h3>Agregar y eliminar consumibles</h3>
     <div class="figure">
-      <img src="{{14-orden-consumibles.jpg}}" alt="Orden clínica con un consumible agregado y cantidad editable" loading="lazy">
+      <img src="{{14-orden-consumibles.jpg}}" alt="Orden clínica con un consumible agregado y cantidad editable">
       <figcaption><b>Consumibles.</b> Busca el consumible o kit, indica la cantidad y presiona <b>+</b>. La cantidad se puede editar; el botón <span class="kbd" style="background:#b91c1c;color:#fff;border-color:#991b1b">Eliminar</span> quita el renglón.</figcaption>
     </div>
     <ul>
@@ -607,48 +608,48 @@
     </div>
 
     <div class="figure">
-      <img src="{{15-emergencia-inicio.jpg}}" alt="Botón Emergencia y búsqueda de paciente en Consultas" loading="lazy">
+      <img src="{{15-emergencia-inicio.jpg}}" alt="Botón Emergencia y búsqueda de paciente en Consultas">
       <figcaption><b>Inicio.</b> En Consultas, presiona <span class="kbd" style="background:#c8102e;color:#fff;border-color:#8f0b20">Emergencia</span>. Se abre la búsqueda de paciente de emergencia.</figcaption>
     </div>
 
     <h3>8.1 Buscar y seleccionar al paciente</h3>
     <div class="figure">
-      <img src="{{16-emergencia-buscar.jpg}}" alt="Resultados de búsqueda de paciente para emergencia" loading="lazy">
+      <img src="{{16-emergencia-buscar.jpg}}" alt="Resultados de búsqueda de paciente para emergencia">
       <figcaption><b>Búsqueda.</b> Escribe al menos 3 caracteres, presiona <b>Buscar Paciente</b> y selecciona al paciente correcto.</figcaption>
     </div>
     <div class="figure">
-      <img src="{{17-emergencia-confirmar.jpg}}" alt="Confirmación de emergencia con selector de doctor" loading="lazy">
+      <img src="{{17-emergencia-confirmar.jpg}}" alt="Confirmación de emergencia con selector de doctor">
       <figcaption><b>Confirmación.</b> Verifica el paciente y el doctor asignado. Presiona <span class="kbd" style="background:#16a34a;color:#fff;border-color:#15803d">Sí, Crear</span>.</figcaption>
     </div>
 
     <h3>8.2 Paso 1: Signos vitales</h3>
     <div class="figure">
-      <img src="{{18-emergencia-paso1.jpg}}" alt="Asistente de emergencia paso 1 signos vitales" loading="lazy">
+      <img src="{{18-emergencia-paso1.jpg}}" alt="Asistente de emergencia paso 1 signos vitales">
       <figcaption><b>Paso 1.</b> Captura los signos vitales obligatorios. Usa <b>Siguiente</b> para avanzar.</figcaption>
     </div>
 
     <h3>8.3 Paso 2: Motivo y guardado</h3>
     <div class="figure">
-      <img src="{{19-emergencia-paso2.jpg}}" alt="Asistente de emergencia paso 2 motivo de consulta y botón guardar" loading="lazy">
+      <img src="{{19-emergencia-paso2.jpg}}" alt="Asistente de emergencia paso 2 motivo de consulta y botón guardar">
       <figcaption><b>Paso 2.</b> Captura el motivo y presiona <span class="kbd">Guardar Datos de Consulta</span>. En emergencia, este botón es el que genera/actualiza la orden clínica.</figcaption>
     </div>
 
     <h3>8.4 Paso 3: Orden clínica / servicios</h3>
     <div class="figure">
-      <img src="{{20-emergencia-servicios.jpg}}" alt="Asistente de emergencia paso 3 servicios de enfermería y médicos" loading="lazy">
+      <img src="{{20-emergencia-servicios.jpg}}" alt="Asistente de emergencia paso 3 servicios de enfermería y médicos">
       <figcaption><b>Paso 3.</b> Agrega servicios de enfermería (generan orden) y otros servicios (solo receta). En el ejemplo hay dos de enfermería y uno médico.</figcaption>
     </div>
     <p>Al agregar servicios, la orden se crea/actualiza automáticamente. Solo los servicios de enfermería entran a la orden.</p>
 
     <h3>8.5 Paso 4: Consumibles</h3>
     <div class="figure">
-      <img src="{{21-emergencia-consumibles.jpg}}" alt="Asistente de emergencia paso 4 consumibles" loading="lazy">
+      <img src="{{21-emergencia-consumibles.jpg}}" alt="Asistente de emergencia paso 4 consumibles">
       <figcaption><b>Paso 4.</b> Agrega los consumibles utilizados con su cantidad. La lista de servicios solicitados se muestra a la izquierda.</figcaption>
     </div>
 
     <h3>8.6 Guardar la emergencia</h3>
     <div class="figure">
-      <img src="{{22-emergencia-guardado.jpg}}" alt="Emergencia guardada correctamente" loading="lazy">
+      <img src="{{22-emergencia-guardado.jpg}}" alt="Emergencia guardada correctamente">
       <figcaption><b>Guardado.</b> Regresa al Paso 2 con <b>Anterior</b> y presiona <b>Guardar Datos de Consulta</b>. El sistema confirma “Consulta actualizada correctamente” y la orden queda disponible para enfermería.</figcaption>
     </div>
 
@@ -735,6 +736,28 @@
     <div>Consultas, receta, servicios médicos, órdenes clínicas y emergencias</div>
   </div>
 </footer>
+
+<script>
+(function () {
+  function jumpToHash() {
+    if (!location.hash || location.hash.length < 2) return;
+    var target;
+    try {
+      target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch (error) {
+      return;
+    }
+    if (target) {
+      target.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }
+  }
+  window.addEventListener('load', function () {
+    jumpToHash();
+    requestAnimationFrame(jumpToHash);
+  });
+  window.addEventListener('hashchange', jumpToHash);
+})();
+</script>
 
 </body>
 </html>
