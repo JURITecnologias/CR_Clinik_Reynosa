@@ -254,7 +254,7 @@ function userHasAnyRole($user, $roles)
                     <?php } ?>
                     <li class="menu-title" aria-disabled="true"><span>Manuales</span></li>
                     <li>
-                        <a href="/manual/manual-consultas.html#consulta" target="_blank" rel="noopener">
+                        <a href="/manual/manual-consultas.html" target="_blank" rel="noopener">
                             <i class="ti ti-stethoscope"></i><span>Consultas</span>
                         </a>
                     </li>
