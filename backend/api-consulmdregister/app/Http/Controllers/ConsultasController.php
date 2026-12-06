@@ -129,8 +129,9 @@ class ConsultasController extends Controller
             return response()->json(['mensaje' => 'Error en la validación de los datos'], 422);
         }
 
-        $horaConsulta = Carbon::parse($request->create_at)->setTimezone('America/Mexico_City')->format('H:i');
-        $diaConsulta = Carbon::parse($request->create_at)->setTimezone('America/Mexico_City')->locale('es')->dayName; // ej. "miércoles"
+        $fechaBaseHorario = $request->input('create_at') ?: $request->input('fecha_consulta') ?: now();
+        $horaConsulta = Carbon::parse($fechaBaseHorario)->setTimezone('America/Mexico_City')->format('H:i');
+        $diaConsulta = Carbon::parse($fechaBaseHorario)->setTimezone('America/Mexico_City')->locale('es')->dayName; // ej. "miércoles"
         $diaConsulta = str_replace(
             ['á', 'é', 'í', 'ó', 'ú'], 
             ['a', 'e', 'i', 'o', 'u'], 
@@ -160,6 +161,7 @@ class ConsultasController extends Controller
             'estatus',
             'motivos_consulta',
         ]));
+        $consulta->tipo_consulta_origen = 'consulta';
         $consulta->fuera_de_horario = $fueraDeHorario;
         $consulta->save();
 
@@ -255,6 +257,7 @@ class ConsultasController extends Controller
             'estatus',
             'motivos_consulta',
         ]));
+        $consulta->tipo_consulta_origen = 'emergencia';
         $consulta->fuera_de_horario = $fueraDeHorario;
         $consulta->save();
 

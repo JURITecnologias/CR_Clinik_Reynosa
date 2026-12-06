@@ -63,6 +63,68 @@ function updateRecetaButtonsState() {
         }
     }
 }
+function normalizarTextoServicio(valor) {
+    return String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+}
+
+function esServicioEnfermeria(servicio) {
+    return normalizarTextoServicio(servicio?.categoria) === 'enfermeria';
+}
+
+function elegirServicioCatalogo(resultados, nombre) {
+    const lista = resultados || [];
+    const exacto = lista.find(item =>
+        normalizarTextoServicio(item.nombre) === normalizarTextoServicio(nombre)
+    );
+    if (exacto) {
+        return exacto;
+    }
+
+    // Si la búsqueda devuelve un único servicio, se usa como resolución del texto escrito.
+    return lista.length === 1 ? lista[0] : null;
+}
+
+async function resolverServicioEnfermeria(servicio) {
+    const resuelto = { ...(servicio || {}) };
+    if (esServicioEnfermeria(resuelto)) {
+        return resuelto;
+    }
+
+    const nombre = String(resuelto.nombre || '').trim();
+    if (!nombre || typeof searchServiciosMedicosByName !== 'function') {
+        return resuelto;
+    }
+
+    try {
+        const resultados = await searchServiciosMedicosByName(nombre);
+        const encontrado = elegirServicioCatalogo(resultados, nombre);
+        if (encontrado) {
+            resuelto.id = encontrado.id;
+            resuelto.nombre = encontrado.nombre;
+            resuelto.categoria = encontrado.categoria;
+        }
+    } catch (error) {
+        console.warn('[Orden] No se pudo resolver el servicio contra el catálogo:', error);
+    }
+
+    return resuelto;
+}
+
+async function filtrarServiciosEnfermeria(servicios) {
+    const resultado = [];
+    for (const servicio of (servicios || [])) {
+        const resuelto = await resolverServicioEnfermeria(servicio);
+        if (esServicioEnfermeria(resuelto)) {
+            resultado.push(resuelto);
+        }
+    }
+    return resultado;
+}
+
 async function getConsultas(perPage = 50, actualPage = 1, searchTerm = '', order='fecha_consulta', orderDirection='asc') {
     try {
         const response = await fetch(apiHost + apiPath + `/consultas?per_page=${perPage}&page=${actualPage}&search=${encodeURIComponent(searchTerm)}&order_by=${order}&order_direction=${orderDirection}`, {
@@ -504,7 +566,11 @@ function appendMedicamentoToList() {
     };
 
     const consultaData = SaveConsultaData(medicamento);
-    
+    if (!consultaData) {
+        renderAlertMessage('Complete los signos vitales antes de agregar medicamentos.', 'danger');
+        return;
+    }
+
     try {
         disableButtons();
         const updatedConsulta = updateConsulta(consultaData);
@@ -542,12 +608,27 @@ async function appendServicioMedicoToList() {
         servicioId = servicioSeleccionado.id;
     }
 
-    const nombre = servicioSeleccionado && servicioSeleccionado.nombre
+    let nombre = servicioSeleccionado && servicioSeleccionado.nombre
         ? servicioSeleccionado.nombre.trim()
         : nombreIngresado;
 
     if (!categoria && servicioSeleccionado && servicioSeleccionado.categoria) {
         categoria = servicioSeleccionado.categoria;
+    }
+
+    // Si se escribió a mano, intentar resolver el servicio contra el catálogo.
+    if (!categoria && nombre) {
+        try {
+            const resultados = await searchServiciosMedicosByName(nombre);
+            const encontrado = elegirServicioCatalogo(resultados, nombre);
+            if (encontrado) {
+                servicioId = servicioId || encontrado.id;
+                nombre = encontrado.nombre;
+                categoria = encontrado.categoria || '';
+            }
+        } catch (error) {
+            console.warn('[Servicios] No se pudo resolver el servicio contra el catálogo:', error);
+        }
     }
 
     // Permite nombres cortos solo cuando provienen del catálogo (id seleccionado).
@@ -569,13 +650,18 @@ async function appendServicioMedicoToList() {
         categoria: categoria
     };
     const consultaData = SaveConsultaData(null,servicio);
+    if (!consultaData) {
+        renderAlertMessage('Complete los signos vitales antes de agregar servicios.', 'danger');
+        return;
+    }
+
     try {
         disableButtons();
-        await updateConsulta(consultaData);
+        const updatedConsulta = await updateConsulta(consultaData);
 
         const isEmergencyPage = window.location.pathname.toLowerCase().includes('nueva-consulta-emergencia.php');
         if (isEmergencyPage) {
-            await upsertOrdenClinicaPorServiciosEnConsulta();
+            await upsertOrdenClinicaPorServiciosEnConsulta(updatedConsulta?.consulta?.servicios_medicos ?? null);
         }
 
         renderServicioMedicoCard(servicio);
@@ -641,7 +727,7 @@ async function updateOrdenClinicaDesdeConsulta(ordenId, ordenData) {
     return data;
 }
 
-async function upsertOrdenClinicaPorServiciosEnConsulta() {
+async function upsertOrdenClinicaPorServiciosEnConsulta(servicios = null) {
     const consultaId = parseInt(document.getElementById('consulta_id').value, 10);
     const pacienteId = parseInt(document.getElementById('paciente_id').value, 10);
     const doctorIdRaw = document.getElementById('doctor_id') ? document.getElementById('doctor_id').value : '';
@@ -649,29 +735,37 @@ async function upsertOrdenClinicaPorServiciosEnConsulta() {
     const user = sessionStorage.getItem('user') ? JSON.parse(sessionStorage.getItem('user')) : null;
     const userId = user && user.user ? user.user.id : null;
 
-    let servicios = sessionStorage.getItem('servicios_medicos');
-    servicios = servicios ? JSON.parse(servicios) : [];
+    let serviciosBase = servicios;
+    if (!Array.isArray(serviciosBase)) {
+        const borrador = sessionStorage.getItem('servicios_medicos');
+        serviciosBase = borrador ? JSON.parse(borrador) : [];
+    }
 
     if (!consultaId || !pacienteId || !userId) {
         return;
     }
+    if (!doctorId || Number.isNaN(doctorId)) {
+        throw new Error('No se encontró el doctor asociado a la consulta.');
+    }
+
+    const serviciosEnfermeria = await filtrarServiciosEnfermeria(serviciosBase);
 
     const ordenes = await getOrdenesClinicasByConsultaId(consultaId);
     const ordenActiva = (ordenes.data || []).find(orden => orden.estado !== 'cancelada' && orden.estado !== 'completada');
 
-    if (servicios.length === 0) {
+    if (serviciosEnfermeria.length === 0) {
         if (ordenActiva) {
             await updateOrdenClinicaDesdeConsulta(ordenActiva.id, {
                 estado: 'cancelada',
                 servicios_solicitados: ordenActiva.servicios_solicitados || [],
-                observaciones: 'Orden clínica cancelada automáticamente desde la consulta #' + consultaId + ' al eliminar todos los servicios.',
+                observaciones: 'Orden clínica cancelada automáticamente desde la consulta #' + consultaId + ' al eliminar todos los servicios de enfermería.',
                 user_id: userId
             });
         }
         return;
     }
 
-    const serviciosSolicitados = servicios.map(servicio => ({
+    const serviciosSolicitados = serviciosEnfermeria.map(servicio => ({
         id: servicio.id,
         nombre: servicio.nombre,
         categoria: servicio.categoria || null,
@@ -692,7 +786,7 @@ async function upsertOrdenClinicaPorServiciosEnConsulta() {
     await insertOrdenClinicaDesdeConsulta({
         consulta_id: consultaId,
         paciente_id: pacienteId,
-        doctor_id: Number.isNaN(doctorId) ? null : doctorId,
+        doctor_id: doctorId,
         estado: 'pendiente',
         servicios_solicitados: serviciosSolicitados,
         fecha_orden: fechaDeOrden,
@@ -704,6 +798,7 @@ async function upsertOrdenClinicaPorServiciosEnConsulta() {
 function SaveConsultaData(medicamento=null,serviciomedico=null) { 
     if(!medicamento && !serviciomedico) return;
     const consultaData = ValidaConsulta();
+    if (!consultaData) return null;
     let medicamentos = sessionStorage.getItem('medicamentos');
     let servicios_medicos = sessionStorage.getItem('servicios_medicos');
     if (!medicamentos) {
@@ -784,7 +879,7 @@ async function eliminarServicio(servicioId) {
     let servicios = sessionStorage.getItem('servicios_medicos');
     if (!servicios) return;
     servicios = JSON.parse(servicios);
-    servicios = servicios.filter(s => s.id !== servicioId);
+    servicios = servicios.filter(s => String(s.id) !== String(servicioId));
     const serviciosJson = JSON.stringify(servicios);
     sessionStorage.setItem('servicios_medicos', serviciosJson);
     $(`#lista_servicios .servicio_id[value="${servicioId}"]`).closest('.card').remove();
@@ -795,11 +890,11 @@ async function eliminarServicio(servicioId) {
     consultaData.servicios_medicos = servicios;
     try {
         disableButtons();
-        await updateConsulta(consultaData);
+        const updatedConsulta = await updateConsulta(consultaData);
 
         const isEmergencyPage = window.location.pathname.toLowerCase().includes('nueva-consulta-emergencia.php');
         if (isEmergencyPage) {
-            await upsertOrdenClinicaPorServiciosEnConsulta();
+            await upsertOrdenClinicaPorServiciosEnConsulta(updatedConsulta?.consulta?.servicios_medicos ?? null);
         }
 
         updateRecetaButtonsState();
@@ -835,8 +930,8 @@ async function renderConsultaPaciente(consulta){
     document.getElementById('paciente_nombre').innerText = consulta.paciente.nombre.charAt(0).toUpperCase() + consulta.paciente.nombre.slice(1).toLowerCase() + " " + consulta.paciente.apellido.charAt(0).toUpperCase() + consulta.paciente.apellido.slice(1).toLowerCase();
     document.getElementById('consulta_id').value = consulta.id;
     document.getElementById('paciente_edad').innerText = calcularEdad(consulta.paciente.fecha_nacimiento);
-    const historialMedico= consulta.paciente.historial_medico ? consulta.paciente.historial_medico[0] : 'N/A';
-    document.getElementById('paciente_genero').innerText =historialMedico.sexo;
+    const historialMedico = consulta.paciente.historial_medico?.[0] ?? null;
+    document.getElementById('paciente_genero').innerText = historialMedico?.sexo ?? 'N/A';
     document.getElementById('frm_motivo_consulta').value = consulta.motivo_consulta || '';
     //document.getElementById('frm_sintomas').value = consulta.sintomas || '';
     document.getElementById('frm_diagnostico').value = consulta.diagnostico || '';
@@ -1123,6 +1218,13 @@ async function GuardarConsulta(renderMessages=true){
         console.log('[GuardarConsulta] Payload listo para enviar', consultaData);
         const updatedConsulta = await updateConsulta(consultaData);
         console.log('[GuardarConsulta] Respuesta de actualización', updatedConsulta);
+
+        // En emergencia no hay "Imprimir Receta": la orden se sincroniza al guardar.
+        const isEmergencyPage = window.location.pathname.toLowerCase().includes('nueva-consulta-emergencia.php');
+        if (isEmergencyPage) {
+            await upsertOrdenClinicaPorServiciosEnConsulta(updatedConsulta?.consulta?.servicios_medicos ?? null);
+        }
+
         if(citaId){
             await updateCita(citaId, citaData);
         }else{
@@ -1257,18 +1359,31 @@ async function cargarDoctoresEnModal() {
 
     select.innerHTML = '';
     doctores.forEach(doctor => {
-        const nombre = doctor.nombre || doctor.name || doctor.user?.name || 'Doctor';
-        const apellido = doctor.apellido || doctor.last_name || '';
-        const label = [nombre, apellido].filter(Boolean).join(' ').trim() || `Doctor #${doctor.id}`;
+        const label = doctor.nombre_completo
+            || [doctor.nombre, doctor.apellido].filter(Boolean).join(' ').trim()
+            || doctor.user?.name
+            || `Doctor #${doctor.id}`;
         const option = document.createElement('option');
         option.value = doctor.id;
         option.textContent = label;
         select.appendChild(option);
     });
 
-    const currentValue = select.getAttribute('data-selected');
-    if (currentValue) {
-        select.value = currentValue;
+    // Preseleccionar al doctor logueado; si no tiene perfil, queda el primero.
+    let preseleccion = select.getAttribute('data-selected');
+    if (!preseleccion && typeof getUserProfile === 'function') {
+        try {
+            const perfil = await getUserProfile();
+            if (perfil?.doctor_info?.id) {
+                preseleccion = String(perfil.doctor_info.id);
+            }
+        } catch (error) {
+            console.warn('No se pudo obtener el perfil para preseleccionar al doctor.', error);
+        }
+    }
+
+    if (preseleccion && select.querySelector(`option[value="${preseleccion}"]`)) {
+        select.value = preseleccion;
     }
 }
 
@@ -1544,11 +1659,79 @@ function eliminarConsulta(){
     }
 }
 
+async function asegurarOrdenClinicaDesdeConsultaGuardada() {
+    const consultaId = parseInt(document.getElementById('consulta_id').value, 10);
+    if (!consultaId || typeof getConsulta !== 'function' || typeof insertOrdenClinica !== 'function') {
+        return;
+    }
+
+    const consulta = await getConsulta(consultaId);
+    const servicios = await filtrarServiciosEnfermeria(consulta?.servicios_medicos || []);
+    if (servicios.length === 0) {
+        return;
+    }
+
+    await insertOrdenClinica({
+        consulta_id: consultaId,
+        paciente_id: parseInt(document.getElementById('paciente_id').value, 10),
+        doctor_id: parseInt(document.getElementById('doctor_id').value, 10),
+        estado: 'pendiente',
+        servicios_solicitados: servicios,
+        fecha_orden: new Date().toISOString().split('T')[0],
+        observaciones: 'Orden clínica sincronizada al reimprimir la consulta #' + consultaId,
+        user_id: getUserId()
+    });
+}
+
+async function obtenerUuidRecetaParaDescarga() {
+    const input = document.getElementById('receta');
+    if (input && input.value) {
+        return deobfuscate(input.value);
+    }
+
+    const consultaId = parseInt(document.getElementById('consulta_id').value, 10);
+    if (!consultaId) {
+        return null;
+    }
+
+    try {
+        const existente = await getRecetaByConsultaId(consultaId);
+        if (existente?.uuid) {
+            if (input) input.value = obfuscate(existente.uuid);
+            return existente.uuid;
+        }
+    } catch (error) {
+        if (error?.status !== 404) {
+            throw error;
+        }
+    }
+
+    // Si la consulta quedó terminada sin receta, intenta generarla de nuevo.
+    const response = await ProcesaReceta();
+    if (response?.uuid) {
+        if (input) input.value = obfuscate(response.uuid);
+        return response.uuid;
+    }
+
+    return null;
+}
+
 async function ImprimirReceta(){
 
     if(document.getElementById('consulta_estatus').value.toLowerCase() !== 'abierta'){
-        //la consulta ya fue guardada, solo imprimimos
-        downloadRecetaPdf(document.getElementById('receta').value ? deobfuscate( document.getElementById('receta').value) : null);
+        // La consulta ya fue terminada: repara la orden si falta y descarga el PDF.
+        try {
+            await asegurarOrdenClinicaDesdeConsultaGuardada();
+            const recetaUuid = await obtenerUuidRecetaParaDescarga();
+            if (!recetaUuid) {
+                renderAlertMessage('No se pudo obtener la receta de esta consulta.', 'danger');
+                return;
+            }
+            downloadRecetaPdf(recetaUuid);
+        } catch (error) {
+            console.error('No se pudo reimprimir la consulta:', error);
+            renderAlertMessage('No se pudo reimprimir la consulta: ' + (error?.message || 'error desconocido'), 'danger');
+        }
         return;
     }
 
@@ -1560,48 +1743,85 @@ async function ImprimirReceta(){
     try {
         const consultaData = ValidaConsulta();
         if (!consultaData) return;
-        disableButtons();
-        try {
-            const response = await ProcesaReceta();
-            if (!response) return;
-           
-            document.getElementById('receta').value = obfuscate(response.uuid);
 
-            consultaData.estatus = 'completada';
-            const servicios = sessionStorage.getItem('servicios_medicos');
-            let createOrdenClinica = false;
-            let serviciosSolicitadosOrdenClinica = [];
-            consultaData.servicios_medicos = servicios ? JSON.parse(servicios) : [];
-            if(consultaData.servicios_medicos && consultaData.servicios_medicos.length > 0){
-                consultaData.servicios_medicos.forEach(servicio => {
-                    if (servicio.categoria && servicio.categoria.toLowerCase() === 'enfermeria') {
-                        consultaData.estatus = 'enfermeria';
-                        createOrdenClinica = true;
-                        serviciosSolicitadosOrdenClinica.push(servicio);
-                    }
-                });
-            }
-            document.getElementById('consulta_estatus').value= consultaData.estatus;
-            console.log(consultaData);
-            const updatedConsulta = await updateConsulta(consultaData);
-            if(createOrdenClinica) {
-                consultaData.serviciosSolicitados= serviciosSolicitadosOrdenClinica;
-                consultaData.paciente_id = parseInt(document.getElementById('paciente_id').value, 10);
-                consultaData.doctor_id = parseInt(document.getElementById('doctor_id').value, 10);
-                await createOrdenClinicaPorConsulta(consultaData);
-            }
-            enableButtons();
-            downloadRecetaPdf(response.uuid);
+        disableButtons();
+        const consultaId = parseInt(consultaData.id, 10);
+        const pacienteId = parseInt(document.getElementById('paciente_id').value, 10);
+        const doctorId = parseInt(document.getElementById('doctor_id').value, 10);
+
+        // Los servicios persistidos en la consulta son la fuente de verdad, no sessionStorage.
+        let serviciosPersistidos = [];
+        try {
+            const consultaActual = await getConsulta(consultaId);
+            serviciosPersistidos = consultaActual?.servicios_medicos || [];
         } catch (error) {
-            console.error(error);
-            renderAlertMessage('Error al actualizar la consulta. Por favor, intente nuevamente.', 'danger');
-            showSaveButtons();
-            enableButtons();
+            console.warn('No se pudo leer la consulta; se usa el borrador local para los servicios.', error);
+            const borrador = sessionStorage.getItem('servicios_medicos');
+            serviciosPersistidos = borrador ? JSON.parse(borrador) : [];
         }
 
+        const serviciosEnfermeria = await filtrarServiciosEnfermeria(serviciosPersistidos);
+        const tieneOrden = serviciosEnfermeria.length > 0;
+
+        // Primero resolver la receta; si falla, no se crea/actualiza la orden.
+        let recetaUuid = null;
+        try {
+            const recetaExistente = await getRecetaByConsultaId(consultaId);
+            recetaUuid = recetaExistente?.uuid || null;
+        } catch (error) {
+            if (error?.status !== 404) throw error;
+        }
+
+        if (!recetaUuid) {
+            // El generador de receta usa sessionStorage; sincronizarlo con lo persistido.
+            sessionStorage.setItem('servicios_medicos', JSON.stringify(serviciosPersistidos));
+            const response = await ProcesaReceta();
+            if (!response) return;
+            recetaUuid = response.uuid;
+        }
+
+        // La orden se crea/actualiza ANTES de cerrar la consulta, con la receta ya resuelta.
+        if (tieneOrden) {
+            await insertOrdenClinica({
+                consulta_id: consultaId,
+                paciente_id: pacienteId,
+                doctor_id: doctorId,
+                estado: 'pendiente',
+                servicios_solicitados: serviciosEnfermeria,
+                fecha_orden: new Date().toISOString().split('T')[0],
+                observaciones: 'Orden clínica generada automáticamente por la consulta #' + consultaId,
+                user_id: getUserId()
+            });
+        } else {
+            // Si la consulta ya no tiene servicios de enfermería, cancela la orden activa.
+            try {
+                const ordenes = await getOrdenesClinicasByConsultaId(consultaId);
+                const ordenActiva = (ordenes.data || []).find(orden => orden.estado !== 'cancelada' && orden.estado !== 'completada');
+                if (ordenActiva) {
+                    await updateOrdenClinicaDesdeConsulta(ordenActiva.id, {
+                        estado: 'cancelada',
+                        servicios_solicitados: ordenActiva.servicios_solicitados || [],
+                        observaciones: 'Orden cancelada automáticamente: la consulta ya no tiene servicios de enfermería.',
+                        user_id: getUserId()
+                    });
+                }
+            } catch (error) {
+                console.warn('No se pudo cancelar la orden clínica sin servicios de enfermería.', error);
+            }
+        }
+
+        document.getElementById('receta').value = obfuscate(recetaUuid);
+        consultaData.estatus = tieneOrden ? 'enfermeria' : 'completada';
+        consultaData.servicios_medicos = serviciosPersistidos;
+
+        await updateConsulta(consultaData);
+        // Solo marcar el estado en pantalla después de que la consulta se guardó.
+        document.getElementById('consulta_estatus').value = consultaData.estatus;
+        enableButtons();
+        downloadRecetaPdf(recetaUuid);
     } catch (error) {
-        console.error("Error al guardar la consulta:", error);
-        renderAlertMessage("Error al guardar la consulta. Por favor, intente nuevamente.", 'danger');
+        console.error('Error al terminar la consulta:', error);
+        renderAlertMessage('No se pudo terminar la consulta: ' + (error?.message || 'error desconocido'), 'danger');
         showSaveButtons();
         enableButtons();
     }

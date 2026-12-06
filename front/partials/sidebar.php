@@ -144,7 +144,7 @@ function userHasAnyRole($user, $roles)
                     </li>
 
                      <li>
-                        <a href="ordenes-clinicas.php" class="<?php echo ($page =='ordenes_clinicas.php') ? 'active' : '' ;?>">
+                        <a href="ordenes-clinicas.php" class="<?php echo ($page =='ordenes-clinicas.php') ? 'active' : '' ;?>">
                             <i class="fa fa-ambulance"></i><span>Ordenes Clínicas</span>
                         </a>
                     </li>
@@ -252,6 +252,22 @@ function userHasAnyRole($user, $roles)
                         </a>
                     </li>
                     <?php } ?>
+                    <li class="menu-title" aria-disabled="true"><span>Manuales</span></li>
+                    <li>
+                        <a href="/manual/manual-consultas.html" target="_blank" rel="noopener">
+                            <i class="ti ti-stethoscope"></i><span>Consultas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/manual/manual-consultas.html#ordenes" target="_blank" rel="noopener">
+                            <i class="ti ti-clipboard-list"></i><span>Órdenes clínicas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/manual/manual-consultas.html#emergencias" target="_blank" rel="noopener">
+                            <i class="ti ti-alert-triangle"></i><span>Emergencias</span>
+                        </a>
+                    </li>
                     <?php
                         $env = CR_CLINIK_ENV;
                         if (!$env || strtolower($env) === 'local') {

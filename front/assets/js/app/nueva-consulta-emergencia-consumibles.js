@@ -80,8 +80,13 @@
         return null;
     }
 
-    function serializarServiciosSolicitados() {
-        return getServiciosGuardados().map(servicio => ({
+    async function serializarServiciosSolicitados() {
+        const servicios = getServiciosGuardados();
+        const serviciosEnfermeria = (typeof filtrarServiciosEnfermeria === 'function')
+            ? await filtrarServiciosEnfermeria(servicios)
+            : servicios.filter(servicio => String(servicio.categoria || '').toLowerCase() === 'enfermeria');
+
+        return serviciosEnfermeria.map(servicio => ({
             id: servicio.id,
             nombre: servicio.nombre,
             categoria: servicio.categoria || null,
@@ -213,12 +218,17 @@
             return null;
         }
 
+        const serviciosSolicitados = await serializarServiciosSolicitados();
+        if (serviciosSolicitados.length === 0) {
+            throw new Error('Agregue al menos un servicio de enfermería antes de los consumibles.');
+        }
+
         const nuevaOrden = await insertOrdenClinicaEmergencia({
             consulta_id: consultaId,
             paciente_id: pacienteId,
             doctor_id: getDoctorId(),
             estado: 'pendiente',
-            servicios_solicitados: serializarServiciosSolicitados(),
+            servicios_solicitados: serviciosSolicitados,
             fecha_orden: new Date().toISOString().split('T')[0],
             observaciones: 'Orden clínica generada automáticamente desde la consulta de emergencia #' + consultaId,
             user_id: userId

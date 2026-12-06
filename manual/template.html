@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de usuario — Consultas, receta y órdenes clínicas | Sistema de Gestión Clínica</title>
+<style>
+  :root{
+    --red:#c8102e;
+    --red-dark:#8f0b20;
+    --primary:#1d4ed8;
+    --primary-dark:#0f2a6b;
+    --primary-mid:#1e40af;
+    --primary-soft:#eff6ff;
+    --dark:#1f2937;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --bg:#f8fafc;
+    --blue:#2563eb;
+    --blue-soft:#eff6ff;
+    --green:#15803d;
+    --green-soft:#f0fdf4;
+    --orange:#b45309;
+    --orange-soft:#fffbeb;
+    --danger:#b91c1c;
+    --danger-soft:#fef2f2;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color:var(--dark);
+    background:#fff;
+    line-height:1.6;
+  }
+  a{color:var(--blue); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .cover{
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(255,255,255,.16), transparent 60%),
+      linear-gradient(135deg, var(--primary-dark), var(--primary) 55%, #2563eb);
+    color:#fff;
+    padding:72px 24px 56px;
+  }
+  .cover-inner{max-width:1080px; margin:0 auto}
+  .eyebrow{
+    margin:0 0 18px; font-size:13px; font-weight:800; letter-spacing:.18em;
+    text-transform:uppercase; opacity:.82;
+  }
+  .cover h1{font-size:clamp(30px, 4.2vw, 52px); line-height:1.12; margin:0 0 18px; max-width:900px}
+  .cover .lead{font-size:clamp(16px, 1.7vw, 20px); max-width:820px; opacity:.94; margin:0 0 34px}
+  .meta{display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; max-width:900px}
+  .meta div{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:12px 14px}
+  .meta small{display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.72; margin-bottom:4px}
+  .meta strong{font-size:14px; font-weight:700}
+  .container{max-width:1080px; margin:0 auto; padding:0 24px}
+  .notice{
+    margin:26px auto 0; max-width:1080px; padding:0 24px;
+  }
+  .notice-inner{
+    background:var(--orange-soft); border:1px solid #fde68a; color:#78350f;
+    border-radius:14px; padding:14px 18px; font-size:14px;
+  }
+  .toc{padding:48px 0 20px; border-bottom:1px solid var(--line)}
+  .toc h2{font-size:24px; margin:0 0 6px}
+  .toc p{color:var(--muted); margin:0 0 22px}
+  .toc-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px}
+  .toc a{
+    display:flex; gap:12px; align-items:flex-start; padding:14px 16px;
+    border:1px solid var(--line); border-radius:12px; color:var(--dark);
+    background:#fff; transition:.15s ease;
+  }
+  .toc a:hover{border-color:#c7d2fe; background:#f5f7ff; text-decoration:none; transform:translateY(-1px)}
+  .toc .num{
+    flex:0 0 28px; height:28px; border-radius:999px; background:var(--primary);
+    color:#fff; font-weight:800; font-size:13px; display:grid; place-items:center;
+  }
+  section{padding:48px 0 8px; border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  .section-head{display:flex; gap:14px; align-items:flex-start; margin-bottom:18px}
+  .section-num{
+    flex:0 0 46px; height:46px; border-radius:14px; background:var(--primary);
+    color:#fff; font-weight:900; font-size:20px; display:grid; place-items:center;
+    box-shadow:0 8px 20px rgba(29,78,216,.22);
+  }
+  .section-head h2{font-size:clamp(24px, 2.8vw, 32px); line-height:1.2; margin:2px 0 0}
+  .section-head p{margin:6px 0 0; color:var(--muted); max-width:820px}
+  h3{font-size:21px; margin:34px 0 10px}
+  h4{font-size:16px; margin:22px 0 8px}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0 10px 22px; padding:0}
+  li{margin:5px 0}
+  .grid-2{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px}
+  .grid-3{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px}
+  .card{
+    border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px;
+    background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  .card h4{margin-top:0}
+  .card p:last-child{margin-bottom:0}
+  .callout{
+    border-radius:14px; padding:14px 16px; margin:18px 0; border:1px solid;
+  }
+  .callout strong{display:block; margin-bottom:4px}
+  .callout.info{background:var(--blue-soft); border-color:#bfdbfe; color:#1e3a8a}
+  .callout.success{background:var(--green-soft); border-color:#bbf7d0; color:#14532d}
+  .callout.warning{background:var(--orange-soft); border-color:#fde68a; color:#78350f}
+  .callout.danger{background:var(--danger-soft); border-color:#fecaca; color:#7f1d1d}
+  .figure{margin:20px 0 8px}
+  .figure img{
+    display:block; width:100%; height:auto; aspect-ratio:1281 / 886;
+    border:1px solid var(--line);
+    border-radius:14px; box-shadow:0 12px 30px rgba(15,23,42,.10); background:#fff;
+  }
+  .figure figcaption{
+    margin-top:8px; color:var(--muted); font-size:13px;
+  }
+  .figure figcaption b{color:var(--dark)}
+  .step{
+    display:grid; grid-template-columns:38px 1fr; gap:14px; margin:16px 0;
+    align-items:flex-start;
+  }
+  .step .bubble{
+    width:38px; height:38px; border-radius:999px; background:#111827; color:#fff;
+    font-weight:800; display:grid; place-items:center; font-size:15px;
+  }
+  .step h4{margin:2px 0 4px}
+  .step p{margin:0}
+  .table-wrap{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:12px}
+  table{border-collapse:collapse; width:100%; min-width:560px; font-size:14px}
+  th,td{padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  th{background:#f8fafc; font-weight:700; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:#475569}
+  tr:last-child td{border-bottom:0}
+  .badge{display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700}
+  .b-blue{background:#dbeafe; color:#1e40af}
+  .b-green{background:#dcfce7; color:#166534}
+  .b-orange{background:#fef3c7; color:#92400e}
+  .b-red{background:#fee2e2; color:#991b1b}
+  .b-gray{background:#f1f5f9; color:#334155}
+  .kbd{
+    display:inline-block; padding:2px 8px; border:1px solid #cbd5e1; border-bottom-width:2px;
+    border-radius:6px; background:#f8fafc; font-size:12px; font-weight:700; color:#0f172a;
+    white-space:nowrap;
+  }
+  .btn-blue{background:var(--blue); color:#fff; border-color:var(--blue)}
+  .btn-green{background:#16a34a; color:#fff; border-color:#16a34a}
+  .btn-orange{background:#f59e0b; color:#fff; border-color:#f59e0b}
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
+    font-size:12px; font-weight:700; background:#f1f5f9; color:#334155; border:1px solid #e2e8f0;
+  }
+  .faq details{
+    border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:10px 0; background:#fff;
+  }
+  .faq summary{cursor:pointer; font-weight:700; color:#0f172a}
+  .faq details[open]{background:#fbfdff}
+  .checklist{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px}
+  .checklist .card{background:#fcfdff}
+  .checklist li{list-style:none; position:relative; padding-left:24px}
+  .checklist li:before{
+    content:""; position:absolute; left:0; top:6px; width:14px; height:14px;
+    border:2px solid #94a3b8; border-radius:4px; background:#fff;
+  }
+  .back{font-size:13px; color:var(--muted); margin:22px 0 10px}
+  .footer{
+    background:#0f172a; color:#cbd5e1; padding:28px 24px; margin-top:40px; font-size:13px;
+  }
+  .footer .container{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  .small{font-size:13px; color:var(--muted)}
+  @media print{
+    .cover{background:#fff !important; color:#111 !important; padding:24px 0}
+    .cover .lead,.eyebrow,.meta small{color:#333 !important; opacity:1}
+    .meta div{border:1px solid #ddd; background:#fff}
+    .toc,.back,.footer{display:none}
+    section{page-break-before:always; border:0}
+    section:first-of-type{page-break-before:auto}
+    .figure img{box-shadow:none; border:1px solid #ddd}
+    a{color:#111; text-decoration:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="cover-inner">
+    <p class="eyebrow">Sistema de Gestión Clínica</p>
+    <h1>Manual de usuario: consultas, receta, servicios médicos y órdenes clínicas</h1>
+    <p class="lead">Guía paso a paso para personal médico y de enfermería. Incluye la creación de la consulta, la receta, la generación de la orden clínica y el flujo de emergencias.</p>
+    <div class="meta">
+      <div><small>Dirigido a</small><strong>Doctores y enfermeras</strong></div>
+      <div><small>Versión</small><strong>1.0</strong></div>
+      <div><small>Fecha</small><strong>6 de diciembre de 2026</strong></div>
+      <div><small>Entorno de capturas</small><strong>Demostración con datos sintéticos</strong></div>
+    </div>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="notice-inner">
+    <b>Nota sobre las capturas:</b> las pantallas de este manual se tomaron en un entorno de demostración con pacientes y doctores ficticios. No contienen datos reales de pacientes.
+  </div>
+</div>
+
+<div class="container">
+  <nav class="toc" id="indice">
+    <h2>Contenido</h2>
+    <p>Haz clic en un tema para ir directo a la sección.</p>
+    <div class="toc-grid">
+      <a href="#antes"><span class="num">1</span><span><b>Antes de empezar</b><br><span class="small">Conceptos y roles</span></span></a>
+      <a href="#acceso"><span class="num">2</span><span><b>Acceso al sistema</b><br><span class="small">Inicio de sesión</span></span></a>
+      <a href="#consulta"><span class="num">3</span><span><b>Consulta médica</b><br><span class="small">Paciente, historial, signos vitales</span></span></a>
+      <a href="#receta"><span class="num">4</span><span><b>Receta y medicamentos</b><br><span class="small">Dosis, duración y frecuencia</span></span></a>
+      <a href="#servicios"><span class="num">5</span><span><b>Servicios médicos</b><br><span class="small">Enfermería vs. otros servicios</span></span></a>
+      <a href="#guardar-imprimir"><span class="num">6</span><span><b>Guardar vs. Imprimir</b><br><span class="small">La diferencia más importante</span></span></a>
+      <a href="#ordenes"><span class="num">7</span><span><b>Órdenes clínicas</b><br><span class="small">Atención de enfermería</span></span></a>
+      <a href="#emergencias"><span class="num">8</span><span><b>Emergencias</b><br><span class="small">Asistente paso a paso</span></span></a>
+      <a href="#faq"><span class="num">9</span><span><b>Preguntas frecuentes</b><br><span class="small">Solución de problemas</span></span></a>
+    </div>
+  </nav>
+
+  <section id="antes">
+    <div class="section-head">
+      <div class="section-num">1</div>
+      <div>
+        <h2>Antes de empezar</h2>
+        <p>Qué hace el sistema y cómo se conectan la consulta, la receta y la orden clínica.</p>
+      </div>
+    </div>
+
+    <p>El sistema registra la atención del paciente en cuatro momentos:</p>
+    <div class="grid-3">
+      <div class="card"><h4>1. Consulta</h4><p>El doctor selecciona al paciente, revisa su historial, captura signos vitales, motivo, diagnóstico y tratamiento.</p></div>
+      <div class="card"><h4>2. Receta</h4><p>El doctor agrega medicamentos y servicios. La receta se genera al imprimir.</p></div>
+      <div class="card"><h4>3. Orden clínica</h4><p>Si hay servicios de <b>enfermería</b>, al imprimir la receta se crea una orden para que enfermería la atienda.</p></div>
+    </div>
+
+    <div class="callout info">
+      <strong>La regla de oro</strong>
+      Un servicio de categoría <b>enfermería</b> genera una orden clínica. Un servicio de otra categoría (rayos X, laboratorio, tomografía, etc.) solo se agrega a la receta y el paciente lo obtiene por fuera. Esto se explica a detalle en la <a href="#servicios">sección 5</a>.
+    </div>
+
+    <h3>Roles</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rol</th><th>Puede hacer</th><th>No debe hacer</th></tr></thead>
+        <tbody>
+          <tr><td><b>Doctor</b></td><td>Crear consultas, capturar signos vitales, recetar medicamentos y servicios, imprimir la receta y generar la orden clínica.</td><td>Atender la orden de enfermería (eso lo hace enfermería).</td></tr>
+          <tr><td><b>Enfermera</b></td><td>Crear emergencias, ver y atender órdenes clínicas, registrar consumibles y finalizar la atención.</td><td>Crear consultas normales o modificar la receta del doctor.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="acceso">
+    <div class="section-head">
+      <div class="section-num">2</div>
+      <div>
+        <h2>Acceso al sistema</h2>
+        <p>Inicia sesión con tu correo y contraseña institucional.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{01-login.jpg}}" alt="Pantalla de inicio de sesión del sistema">
+      <figcaption><b>Pantalla de acceso.</b> Escribe tu correo y contraseña, y presiona <span class="kbd">Sign In</span>.</figcaption>
+    </div>
+
+    <ol>
+      <li>Abre la URL del sistema que te proporcionó la administración.</li>
+      <li>Captura tu <b>correo</b> y <b>contraseña</b>.</li>
+      <li>Presiona <span class="kbd">Sign In</span>.</li>
+      <li>El sistema te lleva al panel principal. El menú cambia según tu rol.</li>
+    </ol>
+
+    <div class="callout warning">
+      <strong>Si tu nombre no aparece en el selector de doctor</strong>
+      Tu usuario necesita un perfil de doctor (<i>información de doctor</i>) ligado a tu cuenta. Si no existe, el sistema asigna la consulta al primer doctor de la lista. Pide a administración que cree o vincule tu perfil.
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="consulta">
+    <div class="section-head">
+      <div class="section-num">3</div>
+      <div>
+        <h2>Consulta médica paso a paso</h2>
+        <p>Desde elegir al paciente hasta dejar la consulta lista para la receta.</p>
+      </div>
+    </div>
+
+    <h3>3.1 Entrar a Consultas y crear una nueva</h3>
+    <div class="figure">
+      <img src="{{02-consultas.jpg}}" alt="Módulo de Consultas con el botón Nueva Consulta">
+      <figcaption><b>Menú Consultas.</b> El botón <span class="kbd">Nueva Consulta</span> está en la esquina superior derecha. Solo aparece para el rol Doctor.</figcaption>
+    </div>
+
+    <div class="step"><div class="bubble">1</div><div><h4>Abre el menú Consultas</h4><p>En la barra lateral izquierda, selecciona <b>Consultas</b>.</p></div></div>
+    <div class="step"><div class="bubble">2</div><div><h4>Presiona “Nueva Consulta”</h4><p>Se abre el panel de búsqueda de paciente.</p></div></div>
+
+    <h3>3.2 Seleccionar al paciente</h3>
+    <div class="figure">
+      <img src="{{03-buscar-paciente.jpg}}" alt="Búsqueda de paciente por nombre">
+      <figcaption><b>Búsqueda de paciente.</b> Escribe al menos 3 caracteres y presiona <span class="kbd">Buscar Paciente</span>. Selecciona el paciente correcto con el botón de check.</figcaption>
+    </div>
+
+    <div class="callout warning">
+      <strong>Verifica la identidad</strong>
+      Antes de continuar, confirma nombre completo, fecha de nacimiento y edad. Si el paciente no existe, usa <span class="kbd">Agregar Paciente</span> y captura sus datos.
+    </div>
+
+    <h3>3.3 Asignar doctor y crear la consulta</h3>
+    <div class="figure">
+      <img src="{{04-confirmar-doctor.jpg}}" alt="Confirmación de consulta y selector de doctor">
+      <figcaption><b>Confirmación.</b> El sistema preselecciona al doctor logueado si tiene perfil. Puedes elegir otro doctor si es necesario. Presiona <span class="kbd">Sí, Crear</span>.</figcaption>
+    </div>
+
+    <div class="callout info">
+      <strong>Asignación de doctor</strong>
+      Si el usuario tiene perfil de doctor, aparece seleccionado por defecto. Si no, se selecciona el primer doctor de la lista. Revisa siempre el campo <b>Doctor asignado</b> antes de continuar.
+    </div>
+
+    <h3>3.4 Datos del paciente e historial</h3>
+    <div class="figure">
+      <img src="{{05-consulta-paciente.jpg}}" alt="Pantalla de consulta con datos del paciente y botón Historial Médico">
+      <figcaption><b>Consulta creada.</b> Arriba se muestran nombre, edad/género, fecha de nacimiento y fecha de consulta. El botón <span class="kbd">Historial Médico</span> abre el expediente.</figcaption>
+    </div>
+
+    <div class="figure">
+      <img src="{{06-historial-paciente.jpg}}" alt="Historial del paciente con pestañas de antecedentes, consultas y órdenes">
+      <figcaption><b>Historial del paciente.</b> Pestañas: Info. General, Antecedentes, Consultas Previas, Citas Programadas y Órdenes Clínicas. Revisa antecedentes y consultas previas antes de diagnosticar.</figcaption>
+    </div>
+
+    <p>El historial es de consulta. Si necesitas corregir datos del expediente, hazlo desde el módulo <b>Pacientes</b>.</p>
+
+    <h3>3.5 Signos vitales</h3>
+    <div class="figure">
+      <img src="{{07-signos-vitales.jpg}}" alt="Sección de signos vitales con campos capturados">
+      <figcaption><b>Signos vitales.</b> Captura los campos marcados con asterisco. El sistema valida rangos antes de permitir agregar medicamentos o servicios.</figcaption>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campo</th><th>Ejemplo</th><th>Regla / rango</th></tr></thead>
+        <tbody>
+          <tr><td>Temperatura *</td><td>36.5 °C</td><td>Entre 20 y 50 °C</td></tr>
+          <tr><td>Frecuencia cardiaca *</td><td>80 bpm</td><td>Entre 40 y 200 bpm</td></tr>
+          <tr><td>Frecuencia respiratoria *</td><td>18 rpm</td><td>Entre 9 y 150 rpm</td></tr>
+          <tr><td>Saturación de oxígeno *</td><td>98 %</td><td>Entre 50 y 110 %</td></tr>
+          <tr><td>Presión arterial *</td><td>120/80 mmHg</td><td>Formato número/número</td></tr>
+          <tr><td>Peso</td><td>70 kg</td><td>Número entero entre 1 y 300</td></tr>
+          <tr><td>Estatura</td><td>170 cm</td><td>Número entero, máximo 250</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warning">
+      <strong>Completa los signos antes de continuar</strong>
+      Si faltan signos vitales obligatorios, el sistema muestra “Complete los signos vitales antes de agregar servicios/medicamentos” y no guarda el medicamento ni el servicio.
+    </div>
+
+    <h3>3.6 Motivo, diagnóstico e indicaciones</h3>
+    <div class="figure">
+      <img src="{{08-motivo-diagnostico.jpg}}" alt="Motivo de consulta, diagnóstico e indicaciones">
+      <figcaption><b>Motivo y diagnóstico.</b> Captura un motivo descriptivo y un diagnóstico. Las indicaciones son opcionales, pero ayudan al paciente y a enfermería.</figcaption>
+    </div>
+
+    <ul>
+      <li><b>Motivo de consulta:</b> mínimo 10 caracteres si se captura (ej. “Dolor de espalda de 3 días de evolución”).</li>
+      <li><b>Diagnóstico:</b> necesario para generar la receta (ej. “Desviación de C2, contractura muscular”).</li>
+      <li><b>Indicaciones:</b> recomendaciones para el paciente (reposo, cuidados, próxima cita).</li>
+      <li><b>Motivos rápidos:</b> AEV, UC, UNC y Trabajo de Parto son opcionales; marca los que apliquen.</li>
+    </ul>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="receta">
+    <div class="section-head">
+      <div class="section-num">4</div>
+      <div>
+        <h2>Receta y medicamentos</h2>
+        <p>Cómo agregar, corregir y eliminar medicamentos con dosis, duración y frecuencia claras.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{09-medicamentos.jpg}}" alt="Formulario de medicamentos y tarjeta de medicamento agregado">
+      <figcaption><b>Sección Receta.</b> Captura nombre, dosis, duración y frecuencia; presiona el botón <b>+</b>. El medicamento aparece como tarjeta con el botón de eliminar.</figcaption>
+    </div>
+
+    <div class="step"><div class="bubble">1</div><div><h4>Nombre del medicamento</h4><p>Escribe el nombre y selecciona la sugerencia del catálogo cuando aparezca.</p></div></div>
+    <div class="step"><div class="bubble">2</div><div><h4>Dosis</h4><p>Indica la cantidad y la unidad: <b>10 mg</b>, <b>1 tableta</b>, <b>5 ml</b>, <b>1 cápsula</b>, <b>1 ampolla</b>.</p></div></div>
+    <div class="step"><div class="bubble">3</div><div><h4>Duración del tratamiento</h4><p>Indica cuánto tiempo: <b>1 día</b>, <b>3 días</b>, <b>7 días</b>, <b>3 aplicaciones</b>, <b>1 semana</b>.</p></div></div>
+    <div class="step"><div class="bubble">4</div><div><h4>Frecuencia</h4><p>Indica cada cuánto: <b>cada 8 horas</b>, <b>cada 3 horas</b>, <b>1 vez al día</b>, <b>cada 24 horas</b>.</p></div></div>
+    <div class="step"><div class="bubble">5</div><div><h4>Agregar y eliminar</h4><p>Presiona <b>+</b> para agregar. Para eliminar, usa el bote de basura en la tarjeta del medicamento. El cambio se guarda en la consulta.</p></div></div>
+
+    <h3>Ejemplos correctos</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Medicamento</th><th>Dosis</th><th>Duración</th><th>Frecuencia</th></tr></thead>
+        <tbody>
+          <tr><td>Paracetamol 500 mg</td><td>1 tableta</td><td>3 días</td><td>Cada 8 horas</td></tr>
+          <tr><td>Amoxicilina 500 mg</td><td>1 cápsula</td><td>7 días</td><td>Cada 12 horas</td></tr>
+          <tr><td>Suero oral</td><td>5 ml</td><td>1 día</td><td>Cada 6 horas</td></tr>
+          <tr><td>Insulina</td><td>10 unidades</td><td>1 día</td><td>Antes de cada alimento</td></tr>
+          <tr><td>Diclofenaco</td><td>1 ampolla</td><td>3 aplicaciones</td><td>Cada 24 horas</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout danger">
+      <strong>Evita dosis ambiguas</strong>
+      No escribas solo “1” o “cada rato”. Especifica siempre la unidad (mg, ml, tableta, cápsula, ampolla) y la frecuencia (cada 8 horas, una vez al día, etc.). Una receta ambigua puede causar un error de medicación.
+    </div>
+
+    <div class="callout info">
+      <strong>Los medicamentos no generan orden clínica</strong>
+      Los medicamentos van en la receta. La orden clínica se genera solo por servicios de <b>enfermería</b> (ver sección 5).
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="servicios">
+    <div class="section-head">
+      <div class="section-num">5</div>
+      <div>
+        <h2>Servicios médicos y orden clínica</h2>
+        <p>Qué servicios generan orden para enfermería y cuáles solo se agregan a la receta.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{10-servicios.jpg}}" alt="Sección Orden Clínica / Servicios Médicos con dos servicios agregados">
+      <figcaption><b>Orden Clínica / Servicios Médicos.</b> Captura el servicio y la solicitud; presiona <b>+</b>. En el ejemplo, “Curaciones” es de enfermería y “Rayos X” es médico.</figcaption>
+    </div>
+
+    <div class="step"><div class="bubble">1</div><div><h4>Servicio a solicitar</h4><p>Escribe el nombre y selecciona la sugerencia del catálogo. La sugerencia muestra la categoría, por ejemplo “Curaciones - Enfermeria”.</p></div></div>
+    <div class="step"><div class="bubble">2</div><div><h4>Solicitud</h4><p>Describe qué debe hacer enfermería o qué estudio se solicita. Ej. “Limpieza de herida y cambio de vendaje”.</p></div></div>
+    <div class="step"><div class="bubble">3</div><div><h4>Agregar y eliminar</h4><p>Presiona <b>+</b> para agregar. Para eliminar, usa el bote de basura en la tarjeta del servicio.</p></div></div>
+
+    <h3>Regla de categorías</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>Servicio de enfermería</h4>
+        <p><span class="badge b-green">Genera orden clínica</span></p>
+        <ul>
+          <li>Curaciones</li>
+          <li>Sello venoso</li>
+          <li>Venoclisis</li>
+          <li>Aplicación IM / IV / SC</li>
+          <li>Toma de tensión arterial / signos vitales</li>
+          <li>Nebulizaciones, suturas, retiro de puntos</li>
+        </ul>
+        <p class="small">Al imprimir la receta se crea la orden para que enfermería la atienda.</p>
+      </div>
+      <div class="card">
+        <h4>Otros servicios</h4>
+        <p><span class="badge b-orange">Solo receta</span></p>
+        <ul>
+          <li>Rayos X</li>
+          <li>Laboratorio / análisis clínicos</li>
+          <li>Tomografía, ultrasonido, resonancia</li>
+          <li>Consulta de especialidad</li>
+          <li>Estudios externos</li>
+        </ul>
+        <p class="small">Se agregan a la receta y el paciente los obtiene por fuera. No generan orden de enfermería.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <strong>No aparece ningún aviso al elegir un servicio que no es de enfermería</strong>
+      Es intencional. El servicio se guarda en la receta, simplemente no genera orden. Solo los servicios de enfermería aparecen en el listado de órdenes.
+    </div>
+
+    <div class="callout warning">
+      <strong>Si eliminas todos los servicios de enfermería</strong>
+      La orden activa se cancela automáticamente al guardar o imprimir de nuevo. Si vuelves a agregar un servicio de enfermería, se crea/actualiza la orden.
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="guardar-imprimir">
+    <div class="section-head">
+      <div class="section-num">6</div>
+      <div>
+        <h2>Guardar vs. Imprimir receta</h2>
+        <p>La diferencia que define si la enfermera recibe o no la orden clínica.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{11-botones.jpg}}" alt="Botones Guardar Datos de Consulta e Imprimir Receta Médica">
+      <figcaption><b>Botones inferiores.</b> <span class="kbd">Guardar Datos de Consulta</span> guarda el avance; <span class="kbd" style="background:#16a34a;color:#fff;border-color:#15803d">Imprimir Receta Médica</span> termina la consulta y genera la orden clínica.</figcaption>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="border-left:6px solid var(--blue)">
+        <h4>Guardar Datos de Consulta</h4>
+        <p><b>Qué hace:</b> guarda el avance de la consulta.</p>
+        <p><b>Qué NO hace:</b> no imprime la receta, no cierra la consulta y <b>no genera la orden clínica</b>.</p>
+        <p class="small">Úsalo si necesitas pausar la captura. La enfermera no verá la orden todavía.</p>
+      </div>
+      <div class="card" style="border-left:6px solid #16a34a">
+        <h4>Imprimir Receta Médica</h4>
+        <p><b>Qué hace:</b> genera la receta en PDF, marca la consulta como terminada y crea/actualiza la orden clínica si hay servicios de enfermería.</p>
+        <p><b>Cuándo usarlo:</b> cuando la consulta esté completa y quieras enviar el trabajo a enfermería.</p>
+        <p class="small">Si solo hay servicios que no son de enfermería, la consulta se completa sin orden.</p>
+      </div>
+    </div>
+
+    <div class="callout danger">
+      <strong>“Guardé y no aparece la orden”</strong>
+      Es el comportamiento esperado: guardar no genera la orden. Abre la consulta y presiona <b>Imprimir Receta Médica</b>. Si la receta ya se generó y la orden falta, vuelve a imprimir: el sistema reutiliza la receta y repara/actualiza la misma orden.
+    </div>
+
+    <h3>Qué pasa al imprimir</h3>
+    <ol>
+      <li>El sistema valida que la consulta tenga los datos necesarios (signos, diagnóstico, teléfono del doctor, fecha de nacimiento del paciente).</li>
+      <li>Genera la receta médica en PDF.</li>
+      <li>Si hay servicios de <b>enfermería</b>, crea una orden clínica con folio y la deja en estado <b>Pendiente</b>.</li>
+      <li>Marca la consulta como <b>Enfermería</b> (si hay servicios de enfermería) o <b>Completada</b> (si solo hay otros servicios).</li>
+    </ol>
+
+    <div class="callout success">
+      <strong>Reimpresión segura</strong>
+      Si vuelves a imprimir la misma consulta, no se duplica la orden: se reutiliza la receta y se actualiza la misma orden. Si la orden ya estaba completada, no se reabre.
+    </div>
+
+    <p class="small"><b>Cerrar Consulta</b> sirve para cerrar una consulta sin receta ni orden. No lo uses si necesitas enviar servicios a enfermería.</p>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="ordenes">
+    <div class="section-head">
+      <div class="section-num">7</div>
+      <div>
+        <h2>Órdenes clínicas: atención de enfermería</h2>
+        <p>Dónde ver las órdenes, cómo atenderlas y cómo registrar consumibles.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{23-ordenes-lista-completa.jpg}}" alt="Listado de órdenes clínicas con estados Pendiente y En proceso">
+      <figcaption><b>Listado de órdenes.</b> Muestra folio, servicios, fecha, doctor, paciente, estado y acciones. Las órdenes nuevas aparecen como <span class="badge b-blue">Pendiente</span>.</figcaption>
+    </div>
+
+    <h3>Estados de la orden</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Estado</th><th>Significado</th><th>Acción de enfermería</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-blue">Pendiente</span></td><td>La orden fue creada y nadie la ha tomado.</td><td>Presionar <b>Atender Orden</b>.</td></tr>
+          <tr><td><span class="badge b-orange">En_proceso</span></td><td>Ya fue tomada por una enfermera.</td><td>Presionar <b>Continuar Atención</b> para registrar consumibles y finalizar.</td></tr>
+          <tr><td><span class="badge b-green">Completada</span></td><td>La atención terminó.</td><td>Consultar el detalle; no se modifica.</td></tr>
+          <tr><td><span class="badge b-red">Cancelada</span></td><td>La orden fue cancelada.</td><td>No se atiende. Si fue un error, el doctor debe revisar la consulta.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Atender una orden</h3>
+    <div class="figure">
+      <img src="{{13-orden-detalle.jpg}}" alt="Detalle de la orden clínica con servicios solicitados y consumibles">
+      <figcaption><b>Detalle de la orden.</b> Muestra paciente, folio, estado, doctor solicitante, servicios de enfermería y la sección de consumibles.</figcaption>
+    </div>
+    <ol>
+      <li>En el listado, presiona <span class="kbd">Atender Orden</span>. La orden pasa a <b>En_proceso</b> y se abre el detalle.</li>
+      <li>Revisa los servicios solicitados y las indicaciones del doctor.</li>
+      <li>Registra los consumibles utilizados (ver abajo).</li>
+      <li>Al terminar, presiona <span class="kbd">Finalizar</span> y confirma. La orden pasa a <b>Completada</b>.</li>
+    </ol>
+
+    <h3>Agregar y eliminar consumibles</h3>
+    <div class="callout info">
+      <strong>“Buscar consumible” no es un campo de captura libre</strong>
+      Escribe al menos 2 letras y selecciona una opción de la lista. Las opciones provienen del catálogo de consumibles y kits activos. Si escribes un nombre pero no seleccionas una sugerencia, el botón <b>+</b> no agrega nada.
+    </div>
+    <div class="figure">
+      <img src="{{14-orden-consumibles.jpg}}" alt="Orden clínica con un consumible agregado y cantidad editable">
+      <figcaption><b>Consumibles.</b> Busca el consumible o kit, selecciona una sugerencia, indica la cantidad y presiona <b>+</b>. La cantidad se puede editar; el botón <span class="kbd" style="background:#b91c1c;color:#fff;border-color:#991b1b">Eliminar</span> quita el renglón.</figcaption>
+    </div>
+    <ul>
+      <li>El consumible o kit debe seleccionarse de las sugerencias de búsqueda; no se captura un nombre manual.</li>
+      <li>Si un consumible no aparece, revisa que esté activo y registrado en el catálogo correspondiente.</li>
+      <li>La cantidad debe ser un entero mayor que cero.</li>
+      <li>Puedes cambiar la cantidad directamente en la fila; se guarda al salir del campo.</li>
+      <li>El registro de consumibles no valida ni descuenta inventario automáticamente en este módulo; el control de almacén se lleva por separado.</li>
+    </ul>
+
+    <div class="callout warning">
+      <strong>Cancelar una orden</strong>
+      El botón rojo de cancelar requiere permiso de borrado. Si tu usuario de enfermería no lo tiene, el sistema rechazará la cancelación; solicita al doctor o administrador que la cancele. Cancelar no borra el historial.
+    </div>
+
+    <div class="callout info">
+      <strong>La orden solo contiene servicios de enfermería</strong>
+      Los medicamentos y los servicios médicos/auxiliares no aparecen aquí; están en la receta. Si un servicio de enfermería no aparece, revisa que el doctor haya impreso la receta y que el servicio tenga categoría enfermería.
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="emergencias">
+    <div class="section-head">
+      <div class="section-num">8</div>
+      <div>
+        <h2>Emergencias: asistente paso a paso</h2>
+        <p>El flujo de enfermería para registrar una emergencia y generar la orden clínica.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <strong>¿Quién crea la emergencia?</strong>
+      El rol <b>Enfermera</b>. En el módulo Consultas aparece el botón rojo <b>Emergencia</b>. El asistente tiene 4 pasos y no tiene botón de “Imprimir Receta”: la orden se genera/actualiza al guardar.
+    </div>
+
+    <div class="figure">
+      <img src="{{15-emergencia-inicio.jpg}}" alt="Botón Emergencia y búsqueda de paciente en Consultas">
+      <figcaption><b>Inicio.</b> En Consultas, presiona <span class="kbd" style="background:#c8102e;color:#fff;border-color:#8f0b20">Emergencia</span>. Se abre la búsqueda de paciente de emergencia.</figcaption>
+    </div>
+
+    <h3>8.1 Buscar y seleccionar al paciente</h3>
+    <div class="figure">
+      <img src="{{16-emergencia-buscar.jpg}}" alt="Resultados de búsqueda de paciente para emergencia">
+      <figcaption><b>Búsqueda.</b> Escribe al menos 3 caracteres, presiona <b>Buscar Paciente</b> y selecciona al paciente correcto.</figcaption>
+    </div>
+    <div class="figure">
+      <img src="{{17-emergencia-confirmar.jpg}}" alt="Confirmación de emergencia con selector de doctor">
+      <figcaption><b>Confirmación.</b> Verifica el paciente y el doctor asignado. Presiona <span class="kbd" style="background:#16a34a;color:#fff;border-color:#15803d">Sí, Crear</span>.</figcaption>
+    </div>
+
+    <h3>8.2 Paso 1: Signos vitales</h3>
+    <div class="figure">
+      <img src="{{18-emergencia-paso1.jpg}}" alt="Asistente de emergencia paso 1 signos vitales">
+      <figcaption><b>Paso 1.</b> Captura los signos vitales obligatorios. Usa <b>Siguiente</b> para avanzar.</figcaption>
+    </div>
+
+    <h3>8.3 Paso 2: Motivo y guardado</h3>
+    <div class="figure">
+      <img src="{{19-emergencia-paso2.jpg}}" alt="Asistente de emergencia paso 2 motivo de consulta y botón guardar">
+      <figcaption><b>Paso 2.</b> Captura el motivo y presiona <span class="kbd">Guardar Datos de Consulta</span>. En emergencia, este botón es el que genera/actualiza la orden clínica.</figcaption>
+    </div>
+
+    <h3>8.4 Paso 3: Orden clínica / servicios</h3>
+    <div class="figure">
+      <img src="{{20-emergencia-servicios.jpg}}" alt="Asistente de emergencia paso 3 servicios de enfermería y médicos">
+      <figcaption><b>Paso 3.</b> Agrega servicios de enfermería (generan orden) y otros servicios (solo receta). En el ejemplo hay dos de enfermería y uno médico.</figcaption>
+    </div>
+    <p>Al agregar servicios, la orden se crea/actualiza automáticamente. Solo los servicios de enfermería entran a la orden.</p>
+
+    <h3>8.5 Paso 4: Consumibles</h3>
+    <div class="figure">
+      <img src="{{21-emergencia-consumibles.jpg}}" alt="Asistente de emergencia paso 4 consumibles">
+      <figcaption><b>Paso 4.</b> Agrega los consumibles utilizados con su cantidad. La lista de servicios solicitados se muestra a la izquierda.</figcaption>
+    </div>
+
+    <h3>8.6 Guardar la emergencia</h3>
+    <div class="figure">
+      <img src="{{22-emergencia-guardado.jpg}}" alt="Emergencia guardada correctamente">
+      <figcaption><b>Guardado.</b> Regresa al Paso 2 con <b>Anterior</b> y presiona <b>Guardar Datos de Consulta</b>. El sistema confirma “Consulta actualizada correctamente” y la orden queda disponible para enfermería.</figcaption>
+    </div>
+
+    <div class="callout success">
+      <strong>Resultado esperado</strong>
+      La emergencia conserva la orden con los servicios de enfermería y los consumibles registrados. La enfermera puede verla en <b>Órdenes Clínicas</b>.
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="faq">
+    <div class="section-head">
+      <div class="section-num">9</div>
+      <div>
+        <h2>Preguntas frecuentes</h2>
+        <p>Las dudas más comunes al usar consultas, receta y órdenes clínicas.</p>
+      </div>
+    </div>
+
+    <div class="faq">
+      <details open>
+        <summary>El doctor generó la orden, pero la enfermera no la ve. ¿Qué reviso?</summary>
+        <ol>
+          <li>¿Se presionó <b>Imprimir Receta Médica</b>? Guardar no genera la orden.</li>
+          <li>¿El servicio es de categoría <b>enfermería</b>? Otros servicios solo van a la receta.</li>
+          <li>¿La enfermera recargó el listado? La lista no se actualiza sola.</li>
+          <li>¿La consulta tiene receta y estatus <b>Enfermería</b>?</li>
+          <li>¿El doctor tiene perfil? Si no, la consulta puede quedar asignada a otro doctor.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Guardé la consulta y no aparece la orden.</summary>
+        <p>Es el comportamiento esperado. <b>Guardar</b> solo conserva el avance. La orden se crea al <b>Imprimir Receta Médica</b>.</p>
+      </details>
+
+      <details>
+        <summary>No puedo imprimir la receta.</summary>
+        <p>Revisa que estén completos: signos vitales obligatorios, motivo, diagnóstico, teléfono del doctor y fecha de nacimiento del paciente. El sistema muestra el campo que falta. Corrige y vuelve a intentar.</p>
+      </details>
+
+      <details>
+        <summary>¿Cómo elimino un medicamento, servicio o consumible?</summary>
+        <p>En medicamentos y servicios, usa el bote de basura de la tarjeta. En consumibles de la orden, usa el botón <b>Eliminar</b> del renglón. Los cambios se guardan automáticamente.</p>
+      </details>
+
+      <details>
+        <summary>¿Qué dosis, duración y frecuencia debo escribir?</summary>
+        <p>Dosis con unidad: <b>10 mg</b>, <b>1 tableta</b>, <b>5 ml</b>. Duración: <b>1 día</b>, <b>3 días</b>, <b>3 aplicaciones</b>. Frecuencia: <b>cada 8 horas</b>, <b>cada 3 horas</b>, <b>1 vez al día</b>. Evita valores ambiguos como “1” o “cada rato”.</p>
+      </details>
+
+      <details>
+        <summary>¿Por qué un servicio no genera orden?</summary>
+        <p>Porque no es de categoría enfermería. Rayos X, laboratorio, tomografía, ultrasonido y consultas de especialidad solo se agregan a la receta. No se muestra ningún aviso; es intencional.</p>
+      </details>
+
+      <details>
+        <summary>Se crearon varias órdenes para una consulta.</summary>
+        <p>El flujo nuevo es idempotente y no debe duplicar órdenes al imprimir o guardar. Si lo ves, reporta el ID de la consulta y el folio de las órdenes; pueden ser registros históricos previos a la corrección.</p>
+      </details>
+
+      <details>
+        <summary>El selector de doctor no muestra mi nombre.</summary>
+        <p>Tu usuario no tiene perfil de doctor o no está vinculado. Pide a administración que cree o ligue tu perfil en <b>Doctores</b>.</p>
+      </details>
+
+      <details>
+        <summary>¿La orden descuenta inventario?</summary>
+        <p>El registro de consumibles en la orden no descuenta stock automáticamente en este módulo. El control de almacén se lleva por separado.</p>
+      </details>
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <div class="callout success" style="margin-top:28px">
+    <strong>Recordatorio final</strong>
+    La orden clínica nace de la consulta y se envía a enfermería al <b>Imprimir Receta Médica</b>. Si solo guardas, el trabajo queda en borrador. Si tienes dudas, revisa la sección <a href="#guardar-imprimir">Guardar vs. Imprimir</a>.
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div><b>Sistema de Gestión Clínica</b> · Manual de usuario v1.0 · 6 de diciembre de 2026</div>
+    <div>Consultas, receta, servicios médicos, órdenes clínicas y emergencias</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function jumpToHash() {
+    if (!location.hash || location.hash.length < 2) return;
+    var target;
+    try {
+      target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch (error) {
+      return;
+    }
+    if (target) {
+      target.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }
+  }
+  window.addEventListener('load', function () {
+    jumpToHash();
+    requestAnimationFrame(jumpToHash);
+  });
+  window.addEventListener('hashchange', jumpToHash);
+})();
+</script>
+
+</body>
+</html>
