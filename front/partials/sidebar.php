@@ -252,6 +252,12 @@ function userHasAnyRole($user, $roles)
                         </a>
                     </li>
                     <?php } ?>
+                    <li class="menu-title" aria-disabled="true"><span>Manuales</span></li>
+                    <li>
+                        <a href="/manual/manual-consultas.html" target="_blank" rel="noopener">
+                            <i class="ti ti-book"></i><span>Manual de usuario</span>
+                        </a>
+                    </li>
                     <?php
                         $env = CR_CLINIK_ENV;
                         if (!$env || strtolower($env) === 'local') {

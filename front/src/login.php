@@ -55,6 +55,11 @@
                                                 <div class="mb-2" id="button_login">
                                                     <button type="button" class="btn bg-primary text-white w-100" onclick="login();">Sign In</button>
                                                 </div>
+                                                <div class="text-center mt-2">
+                                                    <a href="/manual/manual-consultas.html" target="_blank" rel="noopener" class="text-body fs-14">
+                                                        <i class="ti ti-book me-1"></i>Manual de usuario
+                                                    </a>
+                                                </div>
                                                 <div class="d-none mb-3" id="loading">
                                                     <div class="d-flex justify-content-center">
                                                         <div class="spinner-border text-primary m-2" role="status"></div>
