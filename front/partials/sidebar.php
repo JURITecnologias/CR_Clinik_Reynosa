@@ -254,8 +254,18 @@ function userHasAnyRole($user, $roles)
                     <?php } ?>
                     <li class="menu-title" aria-disabled="true"><span>Manuales</span></li>
                     <li>
-                        <a href="/manual/manual-consultas.html" target="_blank" rel="noopener">
-                            <i class="ti ti-book"></i><span>Manual de usuario</span>
+                        <a href="/manual/manual-consultas.html#consulta" target="_blank" rel="noopener">
+                            <i class="ti ti-stethoscope"></i><span>Consultas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/manual/manual-consultas.html#ordenes" target="_blank" rel="noopener">
+                            <i class="ti ti-clipboard-list"></i><span>Órdenes clínicas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/manual/manual-consultas.html#emergencias" target="_blank" rel="noopener">
+                            <i class="ti ti-alert-triangle"></i><span>Emergencias</span>
                         </a>
                     </li>
                     <?php
