@@ -571,14 +571,20 @@
     </ol>
 
     <h3>Agregar y eliminar consumibles</h3>
+    <div class="callout info">
+      <strong>“Buscar consumible” no es un campo de captura libre</strong>
+      Escribe al menos 2 letras y selecciona una opción de la lista. Las opciones provienen del catálogo de consumibles y kits activos. Si escribes un nombre pero no seleccionas una sugerencia, el botón <b>+</b> no agrega nada.
+    </div>
     <div class="figure">
       <img src="{{14-orden-consumibles.jpg}}" alt="Orden clínica con un consumible agregado y cantidad editable">
-      <figcaption><b>Consumibles.</b> Busca el consumible o kit, indica la cantidad y presiona <b>+</b>. La cantidad se puede editar; el botón <span class="kbd" style="background:#b91c1c;color:#fff;border-color:#991b1b">Eliminar</span> quita el renglón.</figcaption>
+      <figcaption><b>Consumibles.</b> Busca el consumible o kit, selecciona una sugerencia, indica la cantidad y presiona <b>+</b>. La cantidad se puede editar; el botón <span class="kbd" style="background:#b91c1c;color:#fff;border-color:#991b1b">Eliminar</span> quita el renglón.</figcaption>
     </div>
     <ul>
+      <li>El consumible o kit debe seleccionarse de las sugerencias de búsqueda; no se captura un nombre manual.</li>
+      <li>Si un consumible no aparece, revisa que esté activo y registrado en el catálogo correspondiente.</li>
       <li>La cantidad debe ser un entero mayor que cero.</li>
       <li>Puedes cambiar la cantidad directamente en la fila; se guarda al salir del campo.</li>
-      <li>El registro de consumibles no descuenta inventario automáticamente en este módulo; el control de almacén se lleva por separado.</li>
+      <li>El registro de consumibles no valida ni descuenta inventario automáticamente en este módulo; el control de almacén se lleva por separado.</li>
     </ul>
 
     <div class="callout warning">
