@@ -173,6 +173,17 @@ class InventarioService
                 $lotes = $this->bloquearLotes($movimiento->medicamento_id, $original->origen);
                 $existencia = $lotes->firstWhere('id', $movimiento->existencia_id);
 
+                // Revertir una entrada exige que sus piezas sigan en el lote
+                if ($existencia->cantidad_piezas - $movimiento->cantidad_piezas < 0) {
+                    throw new ExistenciaInsuficienteException(
+                        $movimiento->medicamento,
+                        $original->origen,
+                        $existencia->cantidad_piezas,
+                        $movimiento->cantidad_piezas,
+                        "No se puede cancelar {$original->folio}: ya salieron piezas del lote {$existencia->lote} de {$movimiento->medicamento->nombre} (quedan {$existencia->cantidad_piezas} de {$movimiento->cantidad_piezas}).",
+                    );
+                }
+
                 $this->aplicarMovimiento($cancelacion, $movimiento->medicamento, $existencia, $lotes, TipoMovimiento::CANCELACION, -$movimiento->cantidad_piezas, [
                     'unidad_captura' => $movimiento->unidad_captura,
                     'cantidad_capturada' => $movimiento->cantidad_capturada,

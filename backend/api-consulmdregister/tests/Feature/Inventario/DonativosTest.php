@@ -284,6 +284,29 @@ class DonativosTest extends TestCase
             ->assertJsonPath('movimientos.0.receta_item_nombre', 'Amoxicilina suspensión (texto libre)');
     }
 
+    public function test_recetas_del_paciente_muestran_lo_ya_entregado_por_renglon(): void
+    {
+        $this->entrada($this->amoxicilina, 'PIEZA', 24);
+        [$consultaId, $pacienteId] = $this->crearConsulta();
+        $uuid = '4cd7e6e0-9559-4230-8f09-64df15a12068';
+        $recetaId = $this->crearReceta($consultaId, $pacienteId, [
+            ['id' => (string) $this->amoxicilina->id, 'nombre' => 'AMOXICILINA 500 MG', 'dosis' => '1 cápsula', 'frecuencia' => '8 hrs', 'duracion' => '7 días'],
+            ['id' => $uuid, 'nombre' => 'Jarabe para la tos', 'dosis' => '5 ml', 'frecuencia' => '8 hrs', 'duracion' => '5 días'],
+        ]);
+        $this->postJson(self::SALIDAS, [
+            'receta_medica_id' => $recetaId,
+            'renglones' => [['medicamento_id' => $this->amoxicilina->id, 'cantidad' => 7, 'receta_item_id' => (string) $this->amoxicilina->id]],
+        ], $this->como($this->caja))->assertCreated();
+
+        $this->getJson("/api/inventario/recetas?paciente_id={$pacienteId}", $this->como($this->caja))
+            ->assertOk()
+            ->assertJsonPath('0.id', $recetaId)
+            ->assertJsonPath('0.medicamentos.0.en_catalogo', true)
+            ->assertJsonPath('0.medicamentos.0.entregado_piezas', 7)
+            ->assertJsonPath('0.medicamentos.1.en_catalogo', false)
+            ->assertJsonPath('0.medicamentos.1.entregado_piezas', 0);
+    }
+
     public function test_salida_sin_existencia_responde_409_y_no_consume_folio(): void
     {
         $pacienteId = $this->crearPaciente();
@@ -365,7 +388,8 @@ class DonativosTest extends TestCase
         ], $this->como($this->caja))->assertCreated();
 
         $this->postJson("/api/inventario/operaciones/{$entradaId}/cancelar", ['motivo' => 'Prueba de reversa'], $this->como($this->admin))
-            ->assertStatus(409);
+            ->assertStatus(409)
+            ->assertJsonPath('mensaje', 'No se puede cancelar ED-000001: ya salieron piezas del lote L1 de AMOXICILINA 500 MG C/12 (quedan 2 de 10).');
 
         $this->assertSame(2, $this->existencia($this->amoxicilina));
         $this->assertDatabaseHas('inventario_operaciones', ['id' => $entradaId, 'estatus' => 'APLICADA']);

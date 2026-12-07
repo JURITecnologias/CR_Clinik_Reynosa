@@ -248,6 +248,11 @@ $page = end( $link_array );
     <script src="assets/js/app/kit-consumibles.js"></script>
     <?php } ?>
 
+    <?php if(in_array($page, ['inventario-donativos.php', 'entrada-donativo.php', 'salida-donativo.php', 'movimientos-donativos.php', 'donantes.php', 'reporte-donativos.php'])) { ?>
+    <script src="assets/js/app/inventario-common.js"></script>
+    <script src="assets/js/app/<?php echo basename($page, '.php'); ?>.js"></script>
+    <?php } ?>
+
     <?php if($page == 'ordenes-clinicas.php' || $page == 'nueva-consulta.php' || $page == 'orden-clinica.php') { ?>
     <script src="assets/js/app/orden-clinica.js"></script>
     <?php } ?>

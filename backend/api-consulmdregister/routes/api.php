@@ -419,6 +419,7 @@ Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario
     Route::get('/inventario/operaciones/{id}', [\App\Http\Controllers\Inventario\InventarioController::class, 'operacion']);
     Route::get('/inventario/movimientos', [\App\Http\Controllers\Inventario\InventarioController::class, 'movimientos']);
     Route::get('/inventario/lotes', [\App\Http\Controllers\Inventario\InventarioController::class, 'lotes']);
+    Route::get('/inventario/recetas', [\App\Http\Controllers\Inventario\InventarioController::class, 'recetasPaciente']);
     Route::get('/inventario/donantes', [\App\Http\Controllers\Inventario\DonanteController::class, 'index']);
     Route::get('/inventario/donantes/{id}', [\App\Http\Controllers\Inventario\DonanteController::class, 'show']);
     Route::get('/reports/donativos/mensual', [\App\Http\Controllers\Inventario\InventarioController::class, 'reporteMensualDonativos']);

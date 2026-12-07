@@ -10,6 +10,7 @@ use App\Models\InventarioExistencia;
 use App\Models\InventarioMovimiento;
 use App\Models\InventarioOperacion;
 use App\Models\Medicamento;
+use App\Models\RecetaMedica;
 use App\Services\Inventario\InventarioService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -176,6 +177,62 @@ class InventarioController extends Controller
         $result->getCollection()->transform(fn ($lote) => $this->formatoLote($lote) + ['medicamento' => $lote->medicamento]);
 
         return $result;
+    }
+
+    // Recetas recientes de un paciente, con lo ya entregado de cada renglón (salidas aplicadas)
+    public function recetasPaciente(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'paciente_id' => 'required|integer|exists:pacientes,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $recetas = RecetaMedica::where('paciente_id', (int) $request->query('paciente_id'))
+            ->orderByDesc('fecha_emision')
+            ->limit(20)
+            ->get(['id', 'uuid', 'folio_receta', 'fecha_emision', 'consulta_id', 'nombre_doctor', 'medicamentos']);
+
+        $entregado = InventarioMovimiento::query()
+            ->join('inventario_operaciones as op', 'op.id', '=', 'inventario_movimientos.operacion_id')
+            ->whereIn('op.receta_medica_id', $recetas->pluck('id'))
+            ->where('op.tipo_operacion', TipoOperacion::SALIDA_DONATIVO->value)
+            ->where('op.estatus', EstatusOperacion::APLICADA->value)
+            ->whereNotNull('inventario_movimientos.receta_item_id')
+            ->groupBy('op.receta_medica_id', 'inventario_movimientos.receta_item_id')
+            ->selectRaw('op.receta_medica_id, inventario_movimientos.receta_item_id, SUM(-inventario_movimientos.cantidad_piezas) AS piezas')
+            ->get()
+            ->groupBy('receta_medica_id');
+
+        $idsCatalogo = $recetas->flatMap(fn ($r) => collect($r->medicamentos ?? [])->pluck('id'))
+            ->filter(fn ($id) => ctype_digit((string) $id))->map(fn ($id) => (int) $id)->unique();
+        $catalogo = Medicamento::whereIn('id', $idsCatalogo)->get(['id', 'nombre', 'piezas_por_unidad', 'controlado'])->keyBy('id');
+
+        return response()->json($recetas->map(function ($receta) use ($entregado, $catalogo) {
+            $porRenglon = $entregado->get($receta->id, collect())->keyBy('receta_item_id');
+
+            return [
+                'id' => $receta->id,
+                'uuid' => $receta->uuid,
+                'folio_receta' => $receta->folio_receta,
+                'fecha_emision' => $receta->fecha_emision?->toDateTimeString(),
+                'consulta_id' => $receta->consulta_id,
+                'nombre_doctor' => $receta->nombre_doctor,
+                'medicamentos' => collect($receta->medicamentos ?? [])->filter(fn ($m) => is_array($m))->map(function ($m) use ($porRenglon, $catalogo) {
+                    $id = (string) ($m['id'] ?? '');
+                    $medicamento = ctype_digit($id) ? $catalogo->get((int) $id) : null;
+
+                    return $m + [
+                        // Recetado desde el catálogo (id numérico existente) o escrito a mano (UUID)
+                        'en_catalogo' => $medicamento !== null,
+                        'medicamento' => $medicamento,
+                        'entregado_piezas' => (int) ($porRenglon->get($id)?->piezas ?? 0),
+                    ];
+                })->values(),
+            ];
+        }));
     }
 
     // Lista de operaciones (entradas, salidas, cancelaciones)

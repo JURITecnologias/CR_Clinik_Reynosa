@@ -13,8 +13,9 @@ class ExistenciaInsuficienteException extends RuntimeException
         public readonly Origen $origen,
         public readonly int $disponible,
         public readonly int $solicitado,
+        ?string $mensaje = null,
     ) {
-        parent::__construct("Existencia insuficiente de {$medicamento->nombre} ({$origen->value}): disponible {$disponible}, solicitado {$solicitado} piezas.");
+        parent::__construct($mensaje ?? "Existencia insuficiente de {$medicamento->nombre} ({$origen->value}): disponible {$disponible}, solicitado {$solicitado} piezas.");
     }
 
     // Es un rechazo de regla de negocio, no un error del sistema: no se escribe en el log
