@@ -410,3 +410,23 @@ Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
     Route::get('/reports/consulta-ext-general-esp', [\App\Http\Controllers\ReportsController::class, 'reporteConsultaExtGeneralYEsp']);
     Route::get('/reports/pacientes/total-por-sexo', [\App\Http\Controllers\ReportsController::class, 'getTotalPacientesPorSexo']);
 });
+
+# Inventario de medicamentos (donativos). Roles en config/inventario.php
+Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario.roles.consultar')), 'check.permission:ver'])->group(function () {
+    Route::get('/inventario/existencias', [\App\Http\Controllers\Inventario\InventarioController::class, 'existencias']);
+    Route::get('/inventario/existencias/{medicamentoId}', [\App\Http\Controllers\Inventario\InventarioController::class, 'existenciaMedicamento']);
+    Route::get('/inventario/operaciones', [\App\Http\Controllers\Inventario\InventarioController::class, 'operaciones']);
+    Route::get('/inventario/operaciones/{id}', [\App\Http\Controllers\Inventario\InventarioController::class, 'operacion']);
+    Route::get('/inventario/movimientos', [\App\Http\Controllers\Inventario\InventarioController::class, 'movimientos']);
+    Route::get('/reports/donativos/mensual', [\App\Http\Controllers\Inventario\InventarioController::class, 'reporteMensualDonativos']);
+});
+
+Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario.roles.registrar')), 'check.permission:escribir'])->group(function () {
+    Route::post('/inventario/donativos/entradas', [\App\Http\Controllers\Inventario\DonativoController::class, 'storeEntrada']);
+    Route::post('/inventario/donativos/salidas', [\App\Http\Controllers\Inventario\DonativoController::class, 'storeSalida']);
+});
+
+Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario.roles.cancelar')), 'check.permission:modificar'])->group(function () {
+    Route::post('/inventario/operaciones/{id}/cancelar', [\App\Http\Controllers\Inventario\InventarioController::class, 'cancelar']);
+});
+
