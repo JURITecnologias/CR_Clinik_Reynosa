@@ -7,9 +7,9 @@ return [
     | Roles del módulo de inventario
     |--------------------------------------------------------------------------
     |
-    | Pendiente de confirmar con el cliente (rol "Caja"). Los nombres deben
-    | coincidir con la tabla `roles`; un rol que aún no existe simplemente no
-    | otorga acceso.
+    | CAJA y ADMON registran entradas y salidas (confirmado 04/12/2026).
+    | Quién cancela está pendiente de confirmar; por ahora solo administración.
+    | Los nombres deben coincidir con la tabla `roles`.
     |
     */
 
@@ -21,14 +21,38 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Zona horaria de los reportes
+    | Unidades permitidas en la salida
     |--------------------------------------------------------------------------
     |
-    | La aplicación guarda fechas en UTC; el reporte mensual corta los meses en
-    | la hora local de la clínica (pendiente de confirmar con el cliente).
+    | "Salida en piezas por ahora" (04/12/2026). Agregar 'UOM' para permitir
+    | entregar presentaciones completas.
     |
     */
 
-    'zona_horaria_reportes' => env('INVENTARIO_ZONA_HORARIA', 'America/Mexico_City'),
+    'unidades_salida' => ['PIEZA'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Caducidad
+    |--------------------------------------------------------------------------
+    |
+    | Un lote con fecha de caducidad anterior a hoy no puede entrar ni salir.
+    | "Por caducar" marca los lotes que vencen dentro de estos días.
+    |
+    */
+
+    'dias_por_caducar' => (int) env('INVENTARIO_DIAS_POR_CADUCAR', 90),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Zona horaria de la clínica
+    |--------------------------------------------------------------------------
+    |
+    | La aplicación guarda fechas en UTC. "Hoy" (para caducidades), los filtros
+    | por fecha y el reporte mensual usan la hora local de la clínica.
+    |
+    */
+
+    'zona_horaria' => env('INVENTARIO_ZONA_HORARIA', 'America/Mexico_City'),
 
 ];

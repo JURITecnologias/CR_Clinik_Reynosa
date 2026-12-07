@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Enums\Inventario\Origen;
 use Illuminate\Database\Eloquent\Model;
 
-// Saldo por medicamento y origen; solo lo actualiza App\Services\Inventario\InventarioService
+// Saldo de un lote (medicamento + origen + lote + caducidad); solo lo actualiza App\Services\Inventario\InventarioService
 class InventarioExistencia extends Model
 {
     protected $table = 'inventario_existencias';
@@ -13,12 +13,14 @@ class InventarioExistencia extends Model
     protected $fillable = [
         'medicamento_id',
         'origen',
+        'lote',
+        'fecha_caducidad',
         'cantidad_piezas',
-        'ultimo_movimiento_id',
     ];
 
     protected $casts = [
         'origen' => Origen::class,
+        'fecha_caducidad' => 'date:Y-m-d',
         'cantidad_piezas' => 'integer',
     ];
 

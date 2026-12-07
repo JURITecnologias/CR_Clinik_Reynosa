@@ -15,27 +15,13 @@ class ConciliarInventario extends Command
 
     public function handle(): int
     {
-        $diferencias = DB::table('inventario_movimientos as mov')
-            ->selectRaw('mov.medicamento_id, mov.origen, SUM(mov.cantidad_piezas) AS bitacora, COALESCE(MAX(ex.cantidad_piezas), 0) AS existencia')
-            ->leftJoin('inventario_existencias as ex', function ($join) {
-                $join->on('ex.medicamento_id', '=', 'mov.medicamento_id')->on('ex.origen', '=', 'mov.origen');
-            })
-            ->groupBy('mov.medicamento_id', 'mov.origen')
-            ->havingRaw('SUM(mov.cantidad_piezas) <> COALESCE(MAX(ex.cantidad_piezas), 0)')
+        // Cada lote contra la suma de sus movimientos; incluye lotes sin ningún movimiento que los respalde
+        $filas = DB::table('inventario_existencias as ex')
+            ->leftJoin('inventario_movimientos as mov', 'mov.existencia_id', '=', 'ex.id')
+            ->groupBy('ex.id', 'ex.medicamento_id', 'ex.origen', 'ex.lote', 'ex.cantidad_piezas')
+            ->havingRaw('COALESCE(SUM(mov.cantidad_piezas), 0) <> ex.cantidad_piezas')
+            ->selectRaw('ex.medicamento_id, ex.origen, ex.lote, COALESCE(SUM(mov.cantidad_piezas), 0) AS bitacora, ex.cantidad_piezas AS existencia')
             ->get();
-
-        // Saldos sin ningún movimiento que los respalde
-        $huerfanas = DB::table('inventario_existencias as ex')
-            ->whereNotExists(function ($q) {
-                $q->from('inventario_movimientos as mov')
-                    ->whereColumn('mov.medicamento_id', 'ex.medicamento_id')
-                    ->whereColumn('mov.origen', 'ex.origen');
-            })
-            ->where('ex.cantidad_piezas', '<>', 0)
-            ->selectRaw('ex.medicamento_id, ex.origen, 0 AS bitacora, ex.cantidad_piezas AS existencia')
-            ->get();
-
-        $filas = $diferencias->concat($huerfanas);
 
         if ($filas->isEmpty()) {
             $this->info('Existencias conciliadas: coinciden con la bitácora.');
@@ -45,8 +31,8 @@ class ConciliarInventario extends Command
 
         $this->error("Se encontraron {$filas->count()} diferencias entre existencias y bitácora:");
         $this->table(
-            ['medicamento_id', 'origen', 'bitácora (piezas)', 'existencia (piezas)'],
-            $filas->map(fn ($f) => [$f->medicamento_id, $f->origen, $f->bitacora, $f->existencia])->all(),
+            ['medicamento_id', 'origen', 'lote', 'bitácora (piezas)', 'existencia (piezas)'],
+            $filas->map(fn ($f) => [$f->medicamento_id, $f->origen, $f->lote, $f->bitacora, $f->existencia])->all(),
         );
 
         return self::FAILURE;

@@ -19,6 +19,10 @@ return new class extends Migration
             $table->enum('tipo_operacion', ['ENTRADA_DONATIVO', 'SALIDA_DONATIVO', 'CANCELACION']);
             $table->enum('origen', ['DONADO', 'COMPRADO']);
             $table->enum('estatus', ['APLICADA', 'CANCELADA'])->default('APLICADA');
+            // Entradas de donativo: quién dona, documento con que se recibió y fecha de recepción
+            $table->foreignId('donante_id')->nullable()->constrained('donantes')->restrictOnDelete();
+            $table->string('documento_referencia', 100)->nullable();
+            $table->date('fecha_recepcion')->nullable();
             $table->foreignId('consulta_id')->nullable()->constrained('consultas')->restrictOnDelete();
             $table->foreignId('receta_medica_id')->nullable()->constrained('receta_medica')->restrictOnDelete();
             $table->foreignId('paciente_id')->nullable()->constrained('pacientes')->restrictOnDelete();

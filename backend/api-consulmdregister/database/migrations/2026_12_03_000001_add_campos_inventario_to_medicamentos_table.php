@@ -12,8 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('medicamentos', function (Blueprint $table) {
-            // Cuántas piezas trae una unidad completa (UoM), ej. caja de 10 tabletas = 10
-            $table->unsignedInteger('piezas_por_unidad')->default(1)->after('unidad');
+            // Cuántas piezas trae una unidad completa (UoM), ej. caja de 10 tabletas = 10.
+            // Sin valor por defecto: mientras no se capture, no se aceptan entradas en presentaciones completas.
+            $table->unsignedInteger('piezas_por_unidad')->nullable()->after('unidad');
             // Costo estimado por UoM, solo informativo para reportes de donativos
             $table->decimal('costo_referencia', 10, 2)->nullable()->after('piezas_por_unidad');
         });

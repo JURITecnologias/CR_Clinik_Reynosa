@@ -18,6 +18,9 @@ class InventarioOperacion extends Model
         'tipo_operacion',
         'origen',
         'estatus',
+        'donante_id',
+        'documento_referencia',
+        'fecha_recepcion',
         'consulta_id',
         'receta_medica_id',
         'paciente_id',
@@ -32,6 +35,7 @@ class InventarioOperacion extends Model
         'tipo_operacion' => TipoOperacion::class,
         'origen' => Origen::class,
         'estatus' => EstatusOperacion::class,
+        'fecha_recepcion' => 'date:Y-m-d',
     ];
 
     public function movimientos()
@@ -42,6 +46,11 @@ class InventarioOperacion extends Model
     public function usuario()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function donante()
+    {
+        return $this->belongsTo(Donante::class, 'donante_id')->withTrashed();
     }
 
     public function consulta()

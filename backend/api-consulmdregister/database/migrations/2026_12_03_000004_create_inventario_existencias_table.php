@@ -11,17 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Saldo por medicamento y origen. Solo lo actualiza InventarioService, en la misma
+        // Saldo por lote: un renglón por medicamento + origen + lote + caducidad. La existencia de un
+        // medicamento es la suma de sus lotes. Solo lo actualiza InventarioService, en la misma
         // transacción que el movimiento; `php artisan inventario:conciliar` lo verifica contra la bitácora.
         Schema::create('inventario_existencias', function (Blueprint $table) {
             $table->id();
             $table->foreignId('medicamento_id')->constrained('medicamentos')->restrictOnDelete();
             $table->enum('origen', ['DONADO', 'COMPRADO']);
+            $table->string('lote', 50);
+            $table->date('fecha_caducidad');
             $table->unsignedInteger('cantidad_piezas')->default(0);
-            $table->foreignId('ultimo_movimiento_id')->nullable()->constrained('inventario_movimientos')->nullOnDelete();
             $table->timestamps();
 
-            $table->unique(['medicamento_id', 'origen']);
+            // También es el índice que usa el bloqueo por medicamento/origen
+            $table->unique(['medicamento_id', 'origen', 'lote', 'fecha_caducidad'], 'inv_existencias_lote_unique');
+            $table->index(['origen', 'fecha_caducidad']);
         });
     }
 

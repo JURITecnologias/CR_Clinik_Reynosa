@@ -14,10 +14,11 @@ class RolesTableSeeder extends Seeder
      */
     public function run(): void
     {
-        $roles = ['Admon', 'Main Admin', 'Doctor', 'Enfermera'];
+        $roles = ['Admon', 'Main Admin', 'Doctor', 'Enfermera', 'Caja'];
 
+        // firstOrCreate: la migración del rol Caja ya puede haberlo creado
         foreach ($roles as $role) {
-            Role::create(['name' => $role]);
+            Role::firstOrCreate(['name' => $role]);
         }
 
     }
