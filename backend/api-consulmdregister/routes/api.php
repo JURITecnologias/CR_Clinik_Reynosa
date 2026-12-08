@@ -288,6 +288,22 @@ Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
     Route::get('consumibles/{id}', [\App\Http\Controllers\ConsumibleController::class, 'show']); 
 });
 
+// Movimientos de inventario (entradas, salidas, ajustes)
+Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
+    Route::get('movimientos-consumos', [\App\Http\Controllers\MovimientoConsumoController::class, 'all']); // listar todos con filtros
+    Route::get('movimientos-consumos/{id}', [\App\Http\Controllers\MovimientoConsumoController::class, 'show']); // detalle
+    Route::get('consumibles/{consumible_uuid}/movimientos', [\App\Http\Controllers\MovimientoConsumoController::class, 'index']);
+});
+
+// Movimientos de inventario por consumible (entradas, salidas, ajustes)
+Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
+    Route::get('consumibles/{consumible_uuid}/movimientos', [\App\Http\Controllers\MovimientoConsumoController::class, 'index']);
+});
+
+Route::middleware(['basic.auth','check.role:Main Admin|Admon','check.permission:escribir,modificar'])->group(function () {
+    Route::post('consumibles/{consumible_uuid}/movimientos', [\App\Http\Controllers\MovimientoConsumoController::class, 'store']);
+});
+
 Route::middleware(['basic.auth','check.role:Main Admin|Admon','check.permission:escribir,modificar'])->group(function () {
     Route::post('consumibles', [\App\Http\Controllers\ConsumibleController::class, 'store']);
     Route::put('consumibles/{id}', [\App\Http\Controllers\ConsumibleController::class, 'update']);
@@ -356,6 +372,7 @@ Route::middleware(['basic.auth','check.role:Main Admin|Admon|Doctor|Enfermera'])
     Route::post('ordenes-clinicas', [\App\Http\Controllers\OrdenClinicaController::class, 'store']);
     Route::put('ordenes-clinicas/{id}', [\App\Http\Controllers\OrdenClinicaController::class, 'update']);
     Route::patch('ordenes-clinicas/{id}/estado', [\App\Http\Controllers\OrdenClinicaController::class, 'updateEstado']);
+    Route::patch('ordenes-clinicas/{id}/consumibles/aplicar', [\App\Http\Controllers\OrdenClinicaController::class, 'aplicarSalidaConsumibles']);
 });
 
 Route::middleware(['basic.auth','check.role:Main Admin|Admon|Doctor|Enfermera','check.permission:borrar'])->group(function () {
