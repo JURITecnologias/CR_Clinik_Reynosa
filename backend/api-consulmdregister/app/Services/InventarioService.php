@@ -2,27 +2,35 @@
 
 namespace App\Services;
 
+use App\Exceptions\Inventario\OperacionInvalidaException;
 use App\Models\Consumible;
 use App\Models\MovimientoConsumo;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
-use Exception;
 
 class InventarioService
 {
     /**
      * Registrar movimiento de inventario (entrada, salida, ajuste)
      *
-     * @param Consumible $consumible
+     * @param Consumible|int $consumible  modelo o id del consumible
      * @param string $tipo ('entrada'|'salida'|'ajuste')
      * @param int $cantidad
      * @param array $options (motivo, referencia_tipo, referencia_id, user_id)
      * @return MovimientoConsumo
-     * @throws Exception
+     * @throws OperacionInvalidaException
      */
-    public function registrarMovimiento(Consumible $consumible, string $tipo, int $cantidad, array $options = [])
+    public function registrarMovimiento(Consumible|int $consumible, string $tipo, int $cantidad, array $options = [])
     {
+        // El responsable es obligatorio: debe ser el usuario autenticado que hace la operación
+        if (empty($options['user_id'])) {
+            throw new OperacionInvalidaException('El movimiento requiere el usuario responsable.');
+        }
+
         return DB::transaction(function () use ($consumible, $tipo, $cantidad, $options) {
+            // Bloquea el consumible: dos movimientos simultáneos no pueden partir del mismo stock
+            $id = $consumible instanceof Consumible ? $consumible->id : $consumible;
+            $consumible = Consumible::whereKey($id)->lockForUpdate()->firstOrFail();
+
             $cantidadAnterior = $consumible->stock_actual;
             $cantidadNueva = $cantidadAnterior;
 
@@ -30,13 +38,13 @@ class InventarioService
                 $cantidadNueva += $cantidad;
             } elseif ($tipo === 'salida') {
                 if ($cantidad > $cantidadAnterior) {
-                    throw new Exception('No hay suficiente stock para la salida solicitada.');
+                    throw new OperacionInvalidaException("No hay suficiente stock de {$consumible->nombre}: disponible {$cantidadAnterior}, solicitado {$cantidad}.");
                 }
                 $cantidadNueva -= $cantidad;
             } elseif ($tipo === 'ajuste') {
                 $cantidadNueva = $cantidad;
             } else {
-                throw new Exception('Tipo de movimiento inválido.');
+                throw new OperacionInvalidaException('Tipo de movimiento inválido.');
             }
 
             // Actualizar stock actual
@@ -55,7 +63,7 @@ class InventarioService
                 'motivo' => $options['motivo'] ?? null,
                 'referencia_tipo' => $options['referencia_tipo'] ?? null,
                 'referencia_id' => $options['referencia_id'] ?? null,
-                'user_id' => $options['user_id'] ?? (Auth::id() ?? 1),
+                'user_id' => $options['user_id'],
             ]);
 
             return $movimiento;

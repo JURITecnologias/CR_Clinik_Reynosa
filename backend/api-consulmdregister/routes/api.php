@@ -295,11 +295,6 @@ Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
     Route::get('consumibles/{consumible_uuid}/movimientos', [\App\Http\Controllers\MovimientoConsumoController::class, 'index']);
 });
 
-// Movimientos de inventario por consumible (entradas, salidas, ajustes)
-Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
-    Route::get('consumibles/{consumible_uuid}/movimientos', [\App\Http\Controllers\MovimientoConsumoController::class, 'index']);
-});
-
 Route::middleware(['basic.auth','check.role:Main Admin|Admon','check.permission:escribir,modificar'])->group(function () {
     Route::post('consumibles/{consumible_uuid}/movimientos', [\App\Http\Controllers\MovimientoConsumoController::class, 'store']);
 });

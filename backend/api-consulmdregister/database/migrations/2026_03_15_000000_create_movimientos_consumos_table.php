@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -13,9 +14,13 @@ return new class extends Migration
      */
     public function up()
     {
-        //si ya existe la tabla de movimientos_consumos que la elimine para evitar errores al correr la migración
+        // La tabla ya existe por la migración de 2025. Solo se recrea con el esquema nuevo si está vacía:
+        // nunca se borran movimientos registrados.
         if (Schema::hasTable('movimientos_consumos')) {
-            Schema::dropIfExists('movimientos_consumos');
+            if (DB::table('movimientos_consumos')->exists()) {
+                return;
+            }
+            Schema::drop('movimientos_consumos');
         }
         Schema::create('movimientos_consumos', function (Blueprint $table) {
             $table->bigIncrements('id');
@@ -45,6 +50,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('movimientos_consumos');
+        // Sin acción: revertir no debe borrar la bitácora de movimientos (la tabla existe desde 2025)
     }
 };

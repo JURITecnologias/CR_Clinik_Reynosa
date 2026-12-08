@@ -6,7 +6,7 @@ use App\Models\Consumible;
 use App\Models\MovimientoConsumo;
 use App\Services\InventarioService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 class MovimientoConsumoController extends Controller
 {
@@ -69,15 +69,20 @@ class MovimientoConsumoController extends Controller
     // Registrar movimiento (entrada, salida, ajuste) usando uuid
     public function store(Request $request, $consumible_uuid)
     {
-        $request->validate([
+        // Validator::make devuelve 422 en JSON; $request->validate redirigiría al no venir Accept: application/json
+        $validator = Validator::make($request->all(), [
             'tipo_movimiento' => 'required|in:entrada,salida,ajuste',
             'cantidad' => 'required|integer|min:1',
             'motivo' => 'nullable|string',
             'referencia_tipo' => 'nullable|string',
             'referencia_id' => 'nullable|integer',
         ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
         $consumible = Consumible::where('uuid', $consumible_uuid)->firstOrFail();
-        $user_id = Auth::id() ?? 1;
+        // Responsable: el usuario autenticado por basic.auth (Auth::id() no lo conoce)
+        $user_id = $request->authenticated_user->id;
         $movimiento = $this->inventarioService->registrarMovimiento(
             $consumible,
             $request->input('tipo_movimiento'),

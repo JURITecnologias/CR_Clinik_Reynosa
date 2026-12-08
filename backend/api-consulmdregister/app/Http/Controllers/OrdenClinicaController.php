@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Consulta;
 use App\Models\OrdenClinica;
+use App\Models\MovimientoConsumo;
 use App\Models\OrdenClinicaConsumo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -348,33 +349,47 @@ class OrdenClinicaController extends Controller
         return false;
     }
 
-    public function aplicarSalidaConsumibles($id)
+    // Descuenta del inventario los consumibles de la orden (individuales y kits desglosados).
+    // Todo o nada, y una sola vez por orden.
+    public function aplicarSalidaConsumibles(Request $request, $id)
     {
-        $orden = OrdenClinica::findOrFail($id);
-        $consumibles_orden=OrdenClinicaConsumo::with(['consumible','kit.kit','kit.kit.consumibles'])->where('orden_clinica_id',$id)->get();
-        foreach($consumibles_orden as $consumo) {
-            if($consumo->consumible_id) {
-                $this->InventarioService->registrarMovimiento($consumo->consumible_id, 'salida', $consumo->cantidad, ['motivo' => 'Salida por consumo en orden clínica ID: '.$id, 'referencia_tipo' => 'orden_clinica', 'referencia_id' => $orden->id]);
-            }elseif($consumo->kit_id) {
-                $kit= $consumo->kit;
-                foreach($kit->kit->consumibles as $consumible_kit) {
-                    $cantidad_salida=$consumible_kit->pivot->cantidad * $consumo->cantidad;
-                    $this->InventarioService->registrarMovimiento($consumible_kit->id, 'salida', $cantidad_salida, ['motivo' => 'Salida por consumo de kit en orden clínica ID: '.$id, 'referencia_tipo' => 'orden_clinica', 'referencia_id' => $orden->id]);
+        return DB::transaction(function () use ($request, $id) {
+            // Bloquea la orden para que dos solicitudes simultáneas no la apliquen dos veces
+            $orden = OrdenClinica::whereKey($id)->lockForUpdate()->firstOrFail();
+
+            $yaAplicada = MovimientoConsumo::where('referencia_tipo', 'orden_clinica')->where('referencia_id', $orden->id)->exists();
+            if ($yaAplicada) {
+                return response()->json(['message' => 'La salida de consumibles de esta orden ya estaba aplicada.', 'ya_aplicada' => true]);
+            }
+
+            // Cantidad total por consumible: individuales + cada consumible de los kits por su cantidad
+            $porConsumible = [];
+            $consumibles_orden = OrdenClinicaConsumo::with(['kit.kit.consumibles'])->where('orden_clinica_id', $orden->id)->get();
+            foreach ($consumibles_orden as $consumo) {
+                if ($consumo->consumible_id) {
+                    $porConsumible[$consumo->consumible_id] = ($porConsumible[$consumo->consumible_id] ?? 0) + $consumo->cantidad;
+                } elseif ($consumo->kit_id && $consumo->kit && $consumo->kit->kit) {
+                    foreach ($consumo->kit->kit->consumibles as $consumible_kit) {
+                        $porConsumible[$consumible_kit->id] = ($porConsumible[$consumible_kit->id] ?? 0) + $consumible_kit->pivot->cantidad * $consumo->cantidad;
+                    }
                 }
             }
-        }
 
-        return response()->json(['message' => 'Salida de consumibles aplicada en inventario para la orden clínica']);
-        // $consumosData = $validator->validated()['consumos'];
-        // foreach ($consumosData as $consumoData) {
-        //     $consumo = $orden->consumos()->where('id', $consumoData['id'])->first();
-        //     if ($consumo) {
-        //         $consumo->update([
-        //             'cantidad_aplicada' => $consumoData['cantidad_aplicada'] ?? 0,
-        //             'atencion_usuario_id' => $validator->validated()['atencion_usuario_id'] ?? null,
-        //         ]);
-        //     }
-        // }
-        // return response()->json($orden->load(['paciente', 'consulta', 'doctor', 'usuario', 'consumos']));
+            // Siempre en el mismo orden para que órdenes simultáneas no se bloqueen entre sí
+            ksort($porConsumible);
+            foreach ($porConsumible as $consumibleId => $cantidad) {
+                if ($cantidad <= 0) {
+                    continue;
+                }
+                $this->InventarioService->registrarMovimiento($consumibleId, 'salida', $cantidad, [
+                    'motivo' => 'Salida por consumo en orden clínica folio ' . $orden->folio_orden,
+                    'referencia_tipo' => 'orden_clinica',
+                    'referencia_id' => $orden->id,
+                    'user_id' => $request->authenticated_user->id,
+                ]);
+            }
+
+            return response()->json(['message' => 'Salida de consumibles aplicada en inventario para la orden clínica', 'ya_aplicada' => false]);
+        });
     }
 }
