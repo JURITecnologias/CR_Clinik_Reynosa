@@ -396,8 +396,8 @@ class InventarioController extends Controller
             ->where('op.origen', Origen::DONADO->value)
             ->where('op.estatus', EstatusOperacion::APLICADA->value)
             ->whereIn('op.tipo_operacion', [TipoOperacion::ENTRADA_DONATIVO->value, TipoOperacion::SALIDA_DONATIVO->value])
-            ->where('op.created_at', '>=', $inicio->copy()->utc())
-            ->where('op.created_at', '<', $fin->copy()->utc());
+            ->where('op.created_at', '>=', $inicio->copy()->setTimezone(config('app.timezone')))
+            ->where('op.created_at', '<', $fin->copy()->setTimezone(config('app.timezone')));
 
         $medicamentos = $base()
             ->join('medicamentos as m', 'm.id', '=', 'inventario_movimientos.medicamento_id')
@@ -516,9 +516,9 @@ class InventarioController extends Controller
         return Carbon::now(config('inventario.zona_horaria'))->addDays((int) config('inventario.dias_por_caducar', 90))->toDateString();
     }
 
-    // Fecha 'Y-m-d' del filtro, interpretada en la hora local de la clínica y convertida a UTC
+    // Fecha 'Y-m-d' del filtro, interpretada en la hora local de la clínica y convertida a la zona en que se guardan las fechas
     private function inicioDelDia(string $fecha): Carbon
     {
-        return Carbon::parse($fecha, config('inventario.zona_horaria'))->startOfDay()->utc();
+        return Carbon::parse($fecha, config('inventario.zona_horaria'))->startOfDay()->setTimezone(config('app.timezone'));
     }
 }
