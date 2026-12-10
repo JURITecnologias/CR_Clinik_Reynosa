@@ -116,11 +116,18 @@ class DonanteController extends Controller
 
     private function reglas(bool $parcial = false): array
     {
-        $requerido = $parcial ? 'sometimes|required' : 'required';
+        // 'sometimes|required' dentro de un arreglo se interpreta como un solo
+        // nombre de regla (validateSometimes|required) y provoca un 500 en update.
+        $tipo = $parcial
+            ? ['sometimes', 'required', Rule::enum(TipoDonante::class)]
+            : ['required', Rule::enum(TipoDonante::class)];
+        $nombre = $parcial
+            ? ['sometimes', 'required', 'string', 'max:255']
+            : ['required', 'string', 'max:255'];
 
         return [
-            'tipo' => [$requerido, Rule::enum(TipoDonante::class)],
-            'nombre' => "$requerido|string|max:255",
+            'tipo' => $tipo,
+            'nombre' => $nombre,
             'rfc' => 'nullable|string|max:20',
             'telefono' => 'nullable|string|max:30',
             'contacto' => 'nullable|string|max:255',
