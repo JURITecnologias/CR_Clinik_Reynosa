@@ -19,10 +19,19 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- El APP_URL del .env incluye /bkend/public; las pruebas necesitan la raíz -->
+        <env name="APP_URL" value="http://localhost" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_DRIVER" value="array"/>
-        <!-- <env name="DB_CONNECTION" value="sqlite"/> -->
-        <!-- <env name="DB_DATABASE" value=":memory:"/> -->
+        <!-- Base de datos desechable para pruebas (RefreshDatabase la borra). Valores por defecto;
+             las variables de entorno (ej. Docker) los reemplazan, pero tests/TestCase.php
+             rechaza cualquier base cuyo nombre no termine en "_test". -->
+        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="3306"/>
+        <env name="DB_DATABASE" value="crclinik_test"/>
+        <env name="DB_USERNAME" value="crclinik"/>
+        <env name="DB_PASSWORD" value="crclinik"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

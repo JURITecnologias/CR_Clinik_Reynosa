@@ -137,6 +137,8 @@ async function renderMedicamentosTable(perPage = 50, page = 1, search = '') {
             <td> <a href="javascript:void(0);" class="text-primary" onclick="LoadMedicamentoToView(${medicamento.id});">${medicamento.nombre}</a></td>
             <td>${medicamento.nombre_generico}</td>
             <td>${medicamento.presentacion}</td>
+            <td class="text-center">${medicamento.piezas_por_unidad ? medicamento.piezas_por_unidad : '<span class="badge badge-soft-warning">Sin capturar</span>'}</td>
+            <td class="text-end">${medicamento.costo_referencia !== null && medicamento.costo_referencia !== undefined ? '$' + Number(medicamento.costo_referencia).toFixed(2) : '—'}</td>
             <td>${medicamento.controlado ? 'Sí' : 'No'}</td>
             <td>
              ${(user && user.permissions && user.permissions.includes('modificar')) ?
@@ -178,6 +180,8 @@ async function InsertMedicamento(){
         via_administracion: document.getElementById('via_administracion').value,
         concentracion: document.getElementById('concentracion').value,
         unidad: document.getElementById('unidad').value,
+        piezas_por_unidad: document.getElementById('piezas_por_unidad').value ? parseInt(document.getElementById('piezas_por_unidad').value, 10) : null,
+        costo_referencia: document.getElementById('costo_referencia').value !== '' ? Number(document.getElementById('costo_referencia').value) : null,
         controlado: document.getElementById('controlado').value,
         descripcion: document.getElementById('descripcion').value
     };
@@ -211,6 +215,8 @@ async function LoadMedicamentoToEdit(id) {
     document.getElementById('via_administracion').value = medicamento.via_administracion;
     document.getElementById('concentracion').value = medicamento.concentracion;
     document.getElementById('unidad').value = medicamento.unidad;
+    document.getElementById('piezas_por_unidad').value = medicamento.piezas_por_unidad ?? '';
+    document.getElementById('costo_referencia').value = medicamento.costo_referencia ?? '';
     document.getElementById('controlado').value = medicamento.controlado ? '1' : '0';
     document.getElementById('descripcion').value = medicamento.descripcion;
     document.getElementById('edit_medicamento_id').value = medicamento.id;
@@ -227,6 +233,8 @@ async function EditMedicamento(id) {
         via_administracion: document.getElementById('via_administracion').value,
         concentracion: document.getElementById('concentracion').value,
         unidad: document.getElementById('unidad').value,
+        piezas_por_unidad: document.getElementById('piezas_por_unidad').value ? parseInt(document.getElementById('piezas_por_unidad').value, 10) : null,
+        costo_referencia: document.getElementById('costo_referencia').value !== '' ? Number(document.getElementById('costo_referencia').value) : null,
         controlado: document.getElementById('controlado').value,
         descripcion: document.getElementById('descripcion').value
     };
@@ -274,6 +282,8 @@ async function LoadMedicamentoToView(id) {
     document.getElementById('view_via_administracion').textContent = medicamento.via_administracion;
     document.getElementById('view_concentracion').textContent = medicamento.concentracion;
     document.getElementById('view_unidad').textContent = medicamento.unidad;
+    document.getElementById('view_piezas_por_unidad').textContent = medicamento.piezas_por_unidad ?? 'Sin capturar';
+    document.getElementById('view_costo_referencia').textContent = medicamento.costo_referencia !== null && medicamento.costo_referencia !== undefined ? '$' + Number(medicamento.costo_referencia).toFixed(2) : '—';
     document.getElementById('view_controlado').textContent = medicamento.controlado ? 'Sí' : 'No';
     document.getElementById('view_descripcion').textContent = medicamento.descripcion;
 
@@ -288,6 +298,8 @@ function cleanForm() {
     document.getElementById('via_administracion').value = '';
     document.getElementById('concentracion').value = '';
     document.getElementById('unidad').value = '';
+    document.getElementById('piezas_por_unidad').value = '';
+    document.getElementById('costo_referencia').value = '';
     document.getElementById('controlado').value = '';
     document.getElementById('descripcion').value = '';
     document.getElementById('edit_medicamento_id').value = '';

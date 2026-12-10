@@ -18,11 +18,20 @@ class Medicamento extends Model
         'via_administracion',
         'concentracion',
         'unidad',
+        'piezas_por_unidad',
+        'costo_referencia',
         'controlado',
         'descripcion',
     ];
 
     protected $casts = [
         'controlado' => 'boolean',
+        'piezas_por_unidad' => 'integer',
+        'costo_referencia' => 'decimal:2',
     ];
+
+    public function existencias()
+    {
+        return $this->hasMany(InventarioExistencia::class, 'medicamento_id');
+    }
 }

@@ -168,6 +168,41 @@ function userHasAnyRole($user, $roles)
                             <i class="ti ti-prescription"></i><span>Farmacia</span>
                         </a>
                     </li> -->
+                    <?php if (userHasAnyRole($user, ['Main Admin', 'Admon', 'Doctor', 'Enfermera', 'Caja'])) { ?>
+                    <li class="menu-title" aria-disabled="true"><span>Donativos</span></li>
+                    <li>
+                        <a href="inventario-donativos.php" class="<?php echo ($page =='inventario-donativos.php') ? 'active' : '' ;?>">
+                            <i class="ti ti-packages"></i><span>Existencias</span>
+                        </a>
+                    </li>
+                    <?php if (userHasAnyRole($user, ['Main Admin', 'Admon', 'Caja'])) { ?>
+                    <li>
+                        <a href="entrada-donativo.php" class="<?php echo ($page =='entrada-donativo.php') ? 'active' : '' ;?>">
+                            <i class="ti ti-package-import"></i><span>Entrada de donativo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="salida-donativo.php" class="<?php echo ($page =='salida-donativo.php') ? 'active' : '' ;?>">
+                            <i class="ti ti-package-export"></i><span>Salida de donativo</span>
+                        </a>
+                    </li>
+                    <?php } ?>
+                    <li>
+                        <a href="movimientos-donativos.php" class="<?php echo ($page =='movimientos-donativos.php') ? 'active' : '' ;?>">
+                            <i class="ti ti-arrows-exchange"></i><span>Movimientos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="donantes.php" class="<?php echo ($page =='donantes.php') ? 'active' : '' ;?>">
+                            <i class="ti ti-heart-handshake"></i><span>Donantes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="reporte-donativos.php" class="<?php echo ($page =='reporte-donativos.php') ? 'active' : '' ;?>">
+                            <i class="ti ti-report-analytics"></i><span>Reporte de Donativos</span>
+                        </a>
+                    </li>
+                    <?php } ?>
                     <?php
                         
                         $requiredRoles = ['Admon', 'Main Admin'];

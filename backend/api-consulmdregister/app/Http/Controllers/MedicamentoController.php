@@ -43,6 +43,8 @@ class MedicamentoController extends Controller
             'via_administracion' => 'nullable|string|max:255',
             'concentracion' => 'nullable|string|max:255',
             'unidad' => 'nullable|string|max:50',
+            'piezas_por_unidad' => 'nullable|integer|min:1',
+            'costo_referencia' => 'nullable|numeric|min:0',
             'controlado' => 'boolean',
             'descripcion' => 'nullable|string',
         ]);
@@ -68,6 +70,8 @@ class MedicamentoController extends Controller
             'via_administracion' => 'nullable|string|max:255',
             'concentracion' => 'nullable|string|max:255',
             'unidad' => 'nullable|string|max:50',
+            'piezas_por_unidad' => 'nullable|integer|min:1',
+            'costo_referencia' => 'nullable|numeric|min:0',
             'controlado' => 'boolean',
             'descripcion' => 'nullable|string',
         ]);

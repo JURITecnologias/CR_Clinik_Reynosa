@@ -240,12 +240,17 @@ $page = end( $link_array );
     <script src="assets/js/app/categorias-consumibles.js"></script>
     <?php } ?>
 
-    <?php if($page == 'consumibles.php' || $page=="agregar-kit.php" || $page=="orden-clinica.php") { ?>
+    <?php if($page == 'consumibles.php' || $page=="agregar-kit.php" || $page=="orden-clinica.php" || $page=='registrar-movimiento-consumo.php') { ?>
     <script src="assets/js/app/consumibles.js"></script>
     <?php } ?>
 
     <?php if($page == 'kit-consumibles.php' || $page == 'orden-clinica.php') { ?>
     <script src="assets/js/app/kit-consumibles.js"></script>
+    <?php } ?>
+
+    <?php if(in_array($page, ['inventario-donativos.php', 'entrada-donativo.php', 'salida-donativo.php', 'movimientos-donativos.php', 'donantes.php', 'reporte-donativos.php'])) { ?>
+    <script src="assets/js/app/inventario-common.js"></script>
+    <script src="assets/js/app/<?php echo basename($page, '.php'); ?>.js"></script>
     <?php } ?>
 
     <?php if($page == 'ordenes-clinicas.php' || $page == 'nueva-consulta.php' || $page == 'orden-clinica.php') { ?>
@@ -254,4 +259,8 @@ $page = end( $link_array );
 
     <?php if($page == 'reporte-servicio-medico.php') { ?>
     <script src="assets/js/app/reporte-servicios.js"></script>
+    <?php } ?>
+
+    <?php if($page == 'inventario-consumibles.php' || $page=='registrar-movimiento-consumo.php' || $page=='detalle-movimiento-consumo.php') { ?>
+    <script src="assets/js/app/inventario-consumibles.js"></script>
     <?php } ?>

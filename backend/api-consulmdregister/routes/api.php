@@ -96,7 +96,7 @@ Route::middleware(['basic.auth', 'check.role:Main Admin|Admon|Doctor','check.per
     Route::delete('/pacientes/{id}', [PacienteController::class, 'destroy']);
 });
 
-Route::middleware(['basic.auth', 'check.role:Main Admin|Admon|Doctor|Enfermera','check.permission:ver'])->group(function () {
+Route::middleware(['basic.auth', 'check.role:Main Admin|Admon|Doctor|Enfermera|Caja','check.permission:ver'])->group(function () {
 
     Route::get('/pacientes/buscar', [PacienteController::class, 'buscar']);
     Route::get('/pacientes', [PacienteController::class, 'index']);
@@ -143,7 +143,7 @@ Route::middleware(['basic.auth', 'check.role:Main Admin|Admon|Doctor','check.per
 
 Route::middleware([
     'basic.auth',
-    'check.role:Main Admin|Admon|Doctor|Enfermera|Ventas',
+    'check.role:Main Admin|Admon|Doctor|Enfermera|Ventas|Caja',
     'check.permission:ver'
 ])->group(function () {
     Route::get('/medicamentos', [MedicamentoController::class, 'index']);
@@ -249,7 +249,7 @@ Route::middleware(['basic.auth','check.role:Doctor', 'check.permission:escribir'
 });
 
 // Receta Medica routes
-Route::middleware(['basic.auth', 'check.role:Main Admin|Admon|Doctor|Enfermera', 'check.permission:ver'])->group(function () {
+Route::middleware(['basic.auth', 'check.role:Main Admin|Admon|Doctor|Enfermera|Caja', 'check.permission:ver'])->group(function () {
     Route::get('/receta-medica/uuid/{uuid}', [\App\Http\Controllers\RecetaMedicaController::class, 'showByUuid']);
     Route::get('/receta-medica/consulta/{consultaId}', [\App\Http\Controllers\RecetaMedicaController::class, 'showByConsultaId']);
 });
@@ -286,6 +286,17 @@ Route::middleware(['basic.auth','check.role:Main Admin|Admon|Doctor','check.perm
 Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
     Route::get('consumibles', [\App\Http\Controllers\ConsumibleController::class, 'index']);
     Route::get('consumibles/{id}', [\App\Http\Controllers\ConsumibleController::class, 'show']); 
+});
+
+// Movimientos de inventario (entradas, salidas, ajustes)
+Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
+    Route::get('movimientos-consumos', [\App\Http\Controllers\MovimientoConsumoController::class, 'all']); // listar todos con filtros
+    Route::get('movimientos-consumos/{id}', [\App\Http\Controllers\MovimientoConsumoController::class, 'show']); // detalle
+    Route::get('consumibles/{consumible_uuid}/movimientos', [\App\Http\Controllers\MovimientoConsumoController::class, 'index']);
+});
+
+Route::middleware(['basic.auth','check.role:Main Admin|Admon','check.permission:escribir,modificar'])->group(function () {
+    Route::post('consumibles/{consumible_uuid}/movimientos', [\App\Http\Controllers\MovimientoConsumoController::class, 'store']);
 });
 
 Route::middleware(['basic.auth','check.role:Main Admin|Admon','check.permission:escribir,modificar'])->group(function () {
@@ -356,6 +367,7 @@ Route::middleware(['basic.auth','check.role:Main Admin|Admon|Doctor|Enfermera'])
     Route::post('ordenes-clinicas', [\App\Http\Controllers\OrdenClinicaController::class, 'store']);
     Route::put('ordenes-clinicas/{id}', [\App\Http\Controllers\OrdenClinicaController::class, 'update']);
     Route::patch('ordenes-clinicas/{id}/estado', [\App\Http\Controllers\OrdenClinicaController::class, 'updateEstado']);
+    Route::patch('ordenes-clinicas/{id}/consumibles/aplicar', [\App\Http\Controllers\OrdenClinicaController::class, 'aplicarSalidaConsumibles']);
 });
 
 Route::middleware(['basic.auth','check.role:Main Admin|Admon|Doctor|Enfermera','check.permission:borrar'])->group(function () {
@@ -410,3 +422,30 @@ Route::middleware(['basic.auth','check.permission:ver'])->group(function () {
     Route::get('/reports/consulta-ext-general-esp', [\App\Http\Controllers\ReportsController::class, 'reporteConsultaExtGeneralYEsp']);
     Route::get('/reports/pacientes/total-por-sexo', [\App\Http\Controllers\ReportsController::class, 'getTotalPacientesPorSexo']);
 });
+
+# Inventario de medicamentos (donativos). Roles en config/inventario.php
+Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario.roles.consultar')), 'check.permission:ver'])->group(function () {
+    Route::get('/inventario/existencias', [\App\Http\Controllers\Inventario\InventarioController::class, 'existencias']);
+    Route::get('/inventario/existencias/{medicamentoId}', [\App\Http\Controllers\Inventario\InventarioController::class, 'existenciaMedicamento']);
+    Route::get('/inventario/operaciones', [\App\Http\Controllers\Inventario\InventarioController::class, 'operaciones']);
+    Route::get('/inventario/operaciones/{id}', [\App\Http\Controllers\Inventario\InventarioController::class, 'operacion']);
+    Route::get('/inventario/movimientos', [\App\Http\Controllers\Inventario\InventarioController::class, 'movimientos']);
+    Route::get('/inventario/lotes', [\App\Http\Controllers\Inventario\InventarioController::class, 'lotes']);
+    Route::get('/inventario/recetas', [\App\Http\Controllers\Inventario\InventarioController::class, 'recetasPaciente']);
+    Route::get('/inventario/donantes', [\App\Http\Controllers\Inventario\DonanteController::class, 'index']);
+    Route::get('/inventario/donantes/{id}', [\App\Http\Controllers\Inventario\DonanteController::class, 'show']);
+    Route::get('/reports/donativos/mensual', [\App\Http\Controllers\Inventario\InventarioController::class, 'reporteMensualDonativos']);
+});
+
+Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario.roles.registrar')), 'check.permission:escribir'])->group(function () {
+    Route::post('/inventario/donativos/entradas', [\App\Http\Controllers\Inventario\DonativoController::class, 'storeEntrada']);
+    Route::post('/inventario/donativos/salidas', [\App\Http\Controllers\Inventario\DonativoController::class, 'storeSalida']);
+    Route::post('/inventario/donantes', [\App\Http\Controllers\Inventario\DonanteController::class, 'store']);
+    Route::put('/inventario/donantes/{id}', [\App\Http\Controllers\Inventario\DonanteController::class, 'update']);
+});
+
+Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario.roles.cancelar')), 'check.permission:modificar'])->group(function () {
+    Route::post('/inventario/operaciones/{id}/cancelar', [\App\Http\Controllers\Inventario\InventarioController::class, 'cancelar']);
+    Route::delete('/inventario/donantes/{id}', [\App\Http\Controllers\Inventario\DonanteController::class, 'destroy']);
+});
+
