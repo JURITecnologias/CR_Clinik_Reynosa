@@ -10,6 +10,16 @@ async function IniciarEntrada() {
     document.getElementById('donante').addEventListener('change', MostrarInfoDonante);
     await CargarDonantesEntrada();
     AgregarRenglonEntrada();
+    document.querySelector('#tabla_renglones tbody').addEventListener('click', e => {
+        if (!e.target.closest('.r-capturar')) return;
+        const tr = e.target.closest('tr');
+        const medicamento = entradaCatalogo.get(tr.querySelector('.r-medicamento').value.trim());
+        if (!medicamento) return;
+        invCapturarPresentacion(medicamento, actualizado => {
+            Object.assign(medicamento, actualizado);
+            RecalcularEntrada();
+        });
+    });
 }
 
 async function CargarDonantesEntrada(seleccionarId = null) {
@@ -115,7 +125,7 @@ function LeerRenglonEntrada(tr) {
     let error = null;
     if (!nombre) error = '';
     else if (!medicamento) error = 'Elija un medicamento del catálogo.';
-    else if (!abierto && !ppu) error = 'Sin piezas por presentación en el catálogo: capture el dato o registre en piezas.';
+    else if (!abierto && !ppu) error = 'Sin piezas por presentación en el catálogo.';
     else if (cantidad < 1) error = 'Indique la cantidad.';
     else if (!lote) error = 'Indique el lote.';
     else if (!caducidad) error = 'Indique la caducidad.';
@@ -144,6 +154,11 @@ function RecalcularEntrada() {
             info.innerHTML = '';
         }
         if (r.error) info.innerHTML += `<div class="text-danger"><i class="ti ti-alert-triangle me-1"></i>${r.error}</div>`;
+        // Faltan datos del catálogo: se capturan aquí mismo, sin salir de la entrada
+        if (r.medicamento && (!r.medicamento.piezas_por_unidad || r.medicamento.costo_referencia === null || r.medicamento.costo_referencia === undefined)) {
+            const falta = !r.medicamento.piezas_por_unidad ? 'Capturar piezas por presentación' : 'Capturar costo de referencia';
+            info.innerHTML += `<a href="javascript:void(0);" class="r-capturar fs-12 text-primary"><i class="ti ti-edit me-1"></i>${falta}</a>`;
+        }
 
         const cadInfo = tr.querySelector('.r-cad-info');
         const dias = r.caducidad ? invDiasHasta(r.caducidad) : null;

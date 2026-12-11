@@ -471,6 +471,29 @@ class DonativosTest extends TestCase
         $this->artisan('inventario:conciliar')->assertExitCode(1);
     }
 
+    public function test_caja_captura_piezas_vacias_desde_inventario_y_luego_recibe_en_cajas(): void
+    {
+        $url = "/api/inventario/medicamentos/{$this->sinPiezas->id}/presentacion";
+
+        $this->patchJson($url, [], $this->como($this->caja))->assertStatus(422);
+
+        $this->patchJson($url, ['piezas_por_unidad' => 10, 'costo_referencia' => 52], $this->como($this->caja))
+            ->assertOk()
+            ->assertJsonPath('piezas_por_unidad', 10)
+            ->assertJsonPath('costo_referencia', '52.00');
+
+        // Ya capturado: Caja no lo cambia, administración sí
+        $this->patchJson($url, ['piezas_por_unidad' => 20], $this->como($this->caja))->assertForbidden();
+        $this->patchJson($url, ['piezas_por_unidad' => 10], $this->como($this->caja))->assertOk();
+        $this->patchJson($url, ['costo_referencia' => 60], $this->como($this->admin))->assertOk()->assertJsonPath('costo_referencia', '60.00');
+
+        $this->entrada($this->sinPiezas, 'UOM', 2);
+        $this->assertSame(20, $this->existencia($this->sinPiezas));
+        $this->assertDatabaseHas('inventario_movimientos', ['medicamento_id' => $this->sinPiezas->id, 'valor_referencia' => 120.00]);
+
+        $this->patchJson($url, ['piezas_por_unidad' => 5], $this->como($this->enfermera))->assertForbidden();
+    }
+
     // ---------- Ayudas ----------
 
     private function usuarioConRol(string $rol, Collection $permisos): User

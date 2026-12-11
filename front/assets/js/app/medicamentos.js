@@ -22,19 +22,22 @@ async function addMedicamento(medicamentoData) {
     try {
         const response = await fetch(apiHost+apiPath+'/medicamentos', {
             method: 'POST',
-            headers: headersRequest,
+            // Accept JSON: Laravel responde la validación como 422 en lugar de redirigir
+            headers: new Headers([...headersRequest, ['Accept', 'application/json']]),
             body: JSON.stringify(medicamentoData)
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || 'Network response was not ok');
+            const errorData = await response.json().catch(() => ({}));
+            const detalle = errorData.errors ? Object.values(errorData.errors).flat().join(' ') : (errorData.error || errorData.message);
+            throw new Error(detalle || (response.status === 403 ? 'sin permiso para modificar el catálogo' : 'error ' + response.status));
         }
 
         const data = await response.json();
         return data;
     } catch (error) {
         console.error('Error adding medicamento:', error);
+        alert('No se pudo guardar el medicamento: ' + error.message);
         return null;
     }
 }
@@ -62,19 +65,22 @@ async function updateMedicamento(id, medicamentoData) {
     try {
         const response = await fetch(apiHost+apiPath+'/medicamentos/'+id, {
             method: 'PUT',
-            headers: headersRequest,
+            // Accept JSON: Laravel responde la validación como 422 en lugar de redirigir
+            headers: new Headers([...headersRequest, ['Accept', 'application/json']]),
             body: JSON.stringify(medicamentoData)
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || 'Network response was not ok');
+            const errorData = await response.json().catch(() => ({}));
+            const detalle = errorData.errors ? Object.values(errorData.errors).flat().join(' ') : (errorData.error || errorData.message);
+            throw new Error(detalle || (response.status === 403 ? 'sin permiso para modificar el catálogo' : 'error ' + response.status));
         }
 
         const data = await response.json();
         return data;
     } catch (error) {
         console.error('Error editing medicamento:', error);
+        alert('No se pudo guardar el medicamento: ' + error.message);
         return null;
     }
 }
@@ -87,8 +93,9 @@ async function deleteMedicamento(id) {
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || 'Network response was not ok');
+            const errorData = await response.json().catch(() => ({}));
+            const detalle = errorData.errors ? Object.values(errorData.errors).flat().join(' ') : (errorData.error || errorData.message);
+            throw new Error(detalle || (response.status === 403 ? 'sin permiso para modificar el catálogo' : 'error ' + response.status));
         }
 
         return true;

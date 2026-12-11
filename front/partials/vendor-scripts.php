@@ -2,6 +2,16 @@
 $link = $_SERVER[ 'PHP_SELF' ];
 $link_array = explode( '/', $link );
 $page = end( $link_array );
+
+// Agrega ?v=<fecha de modificación> a los scripts de la aplicación: el servidor no envía
+// Cache-Control, así que sin versión el navegador puede seguir usando un JS anterior tras un despliegue
+if (!function_exists('app_script')) {
+    function app_script($ruta)
+    {
+        $archivo = __DIR__ . '/../' . $ruta;
+        return is_file($archivo) ? $ruta . '?v=' . filemtime($archivo) : $ruta;
+    }
+}
 ?>
 
     <!-- jQuery -->
@@ -19,7 +29,7 @@ $page = end( $link_array );
 	<script src="assets/plugins/daterangepicker/daterangepicker.js"></script>
 <?php }?>
 <?php if ($page == 'index.php' || $page == 'layout-dark.php' || $page == 'layout-fullwidth.php' || $page == 'layout-hidden.php' || $page == 'layout-hoverview.php' || $page == 'layout-mini.php' || $page == 'layout-rtl.php') {   ?>
-    <script src="assets/js/app/dashboard.js"></script>
+    <script src="<?php echo app_script('assets/js/app/dashboard.js'); ?>"></script>
 <?php }?>
 
 
@@ -180,87 +190,87 @@ $page = end( $link_array );
     <?php } ?> 
 
     <!-- App JS -->
-    <script src="assets/js/app/common.js"></script>
+    <script src="<?php echo app_script('assets/js/app/common.js'); ?>"></script>
     <?php if ($apiHostOverride = getenv('CLINIK_API_HOST')) { ?>
     <script>window.CLINIK_API_HOST = <?= json_encode($apiHostOverride, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
     <?php } ?>
-    <script src="assets/js/app/config.js"></script>
-    <script src="assets/js/app/auth.js"></script>
+    <script src="<?php echo app_script('assets/js/app/config.js'); ?>"></script>
+    <script src="<?php echo app_script('assets/js/app/auth.js'); ?>"></script>
     
     <?php if ($page == 'login.php') {   ?>
-    <script src="assets/js/app/login.js"></script>
+    <script src="<?php echo app_script('assets/js/app/login.js'); ?>"></script>
     <?php } ?>
 
     <?php if ($page == 'usuarios-settings.php' || $page == 'add-doctors.php') {   ?>
-    <script src="assets/js/app/users.js"></script>
-    <script src="assets/js/app/roles.js"></script>
+    <script src="<?php echo app_script('assets/js/app/users.js'); ?>"></script>
+    <script src="<?php echo app_script('assets/js/app/roles.js'); ?>"></script>
     <?php } ?>
 
     <?php if ($page == 'medicamentos-catalog.php' || $page == 'nueva-consulta.php') {   ?>
-    <script src="assets/js/app/medicamentos.js"></script>
+    <script src="<?php echo app_script('assets/js/app/medicamentos.js'); ?>"></script>
     <?php } ?>
 
     <?php if ($page == 'servicios-medicos-catalog.php' || $page=='nueva-consulta.php') {   ?>
-    <script src="assets/js/app/servicios.js"></script>
+    <script src="<?php echo app_script('assets/js/app/servicios.js'); ?>"></script>
     <?php } ?>
 
     <?php if ($page == 'doctors.php' || $page == 'all-doctors-list.php' || $page == 'add-doctors.php' || $page == 'edit-doctors.php' || $page=='patiens.php' || $page == "doctor-details.php" || $page == 'horarios-doctores.php' || $page == 'citas.php') {   ?>
-    <script src="assets/js/app/doctors.js"></script>
+    <script src="<?php echo app_script('assets/js/app/doctors.js'); ?>"></script>
     <?php } ?>
 
     <?php if ($page == 'patients.php' || $page == 'add-patient.php' || $page == 'edit-patient.php' || $page == "patient-details-appointments.php" || $page == "patient-details-visit-history.php" || $page == "all-patients-list.php" || $page == "paciente-detalle.php" || $page == "consultas.php" || $page == 'paciente-consultas-previas.php' || $page == 'citas.php') {   ?>
-    <script src="assets/js/app/pacientes.js"></script>
-    <script src="assets/js/app/historial-paciente.js"></script>
+    <script src="<?php echo app_script('assets/js/app/pacientes.js'); ?>"></script>
+    <script src="<?php echo app_script('assets/js/app/historial-paciente.js'); ?>"></script>
     <?php } ?>
 
     <?php if ($page == 'horarios-doctores.php') {   ?>
-    <script src="assets/js/app/horario-doctores.js"></script>
+    <script src="<?php echo app_script('assets/js/app/horario-doctores.js'); ?>"></script>
     <?php } ?>
 
     <?php if($page == 'consultas.php' || $page == 'nueva-consulta.php' || $page == 'paciente-consultas-previas.php' || $page == 'detalle-consulta.php' || $page == 'citas.php' ) { ?>
-    <script src="assets/js/app/consultas.js"></script>
+    <script src="<?php echo app_script('assets/js/app/consultas.js'); ?>"></script>
     <?php } ?>
 
     <?php if($page == 'nueva-consulta.php' || $page == 'detalle-consulta.php') { ?>
-    <script src="assets/js/app/signos-vitales.js"></script>
+    <script src="<?php echo app_script('assets/js/app/signos-vitales.js'); ?>"></script>
     <script src="assets/js/script.js"></script>
     <?php } ?>
 
     <?php if($page == 'citas.php' || $page=="nueva-consulta.php" || $page=="detalle-consulta.php" || $page=="paciente-citas.php") { ?>
-    <script src="assets/js/app/citas.js"></script>
+    <script src="<?php echo app_script('assets/js/app/citas.js'); ?>"></script>
     <?php } ?>
 
     <?php if($page == 'nueva-consulta.php' || $page=='detalle-consulta.php') { ?>
-    <script src="assets/js/app/recetas.js"></script>
+    <script src="<?php echo app_script('assets/js/app/recetas.js'); ?>"></script>
     <?php } ?>
 
-    <script src="assets/js/app/notificaciones.js"></script>
+    <script src="<?php echo app_script('assets/js/app/notificaciones.js'); ?>"></script>
 
     <?php if($page == 'categorias-consumibles.php' || $page == 'consumibles.php') { ?>
-    <script src="assets/js/app/categorias-consumibles.js"></script>
+    <script src="<?php echo app_script('assets/js/app/categorias-consumibles.js'); ?>"></script>
     <?php } ?>
 
     <?php if($page == 'consumibles.php' || $page=="agregar-kit.php" || $page=="orden-clinica.php" || $page=='registrar-movimiento-consumo.php') { ?>
-    <script src="assets/js/app/consumibles.js"></script>
+    <script src="<?php echo app_script('assets/js/app/consumibles.js'); ?>"></script>
     <?php } ?>
 
     <?php if($page == 'kit-consumibles.php' || $page == 'orden-clinica.php') { ?>
-    <script src="assets/js/app/kit-consumibles.js"></script>
+    <script src="<?php echo app_script('assets/js/app/kit-consumibles.js'); ?>"></script>
     <?php } ?>
 
     <?php if(in_array($page, ['inventario-donativos.php', 'entrada-donativo.php', 'salida-donativo.php', 'movimientos-donativos.php', 'donantes.php', 'reporte-donativos.php'])) { ?>
-    <script src="assets/js/app/inventario-common.js"></script>
-    <script src="assets/js/app/<?php echo basename($page, '.php'); ?>.js"></script>
+    <script src="<?php echo app_script('assets/js/app/inventario-common.js'); ?>"></script>
+    <script src="<?php echo app_script('assets/js/app/' . basename($page, '.php') . '.js'); ?>"></script>
     <?php } ?>
 
     <?php if($page == 'ordenes-clinicas.php' || $page == 'nueva-consulta.php' || $page == 'orden-clinica.php') { ?>
-    <script src="assets/js/app/orden-clinica.js"></script>
+    <script src="<?php echo app_script('assets/js/app/orden-clinica.js'); ?>"></script>
     <?php } ?>
 
     <?php if($page == 'reporte-servicio-medico.php') { ?>
-    <script src="assets/js/app/reporte-servicios.js"></script>
+    <script src="<?php echo app_script('assets/js/app/reporte-servicios.js'); ?>"></script>
     <?php } ?>
 
     <?php if($page == 'inventario-consumibles.php' || $page=='registrar-movimiento-consumo.php' || $page=='detalle-movimiento-consumo.php') { ?>
-    <script src="assets/js/app/inventario-consumibles.js"></script>
+    <script src="<?php echo app_script('assets/js/app/inventario-consumibles.js'); ?>"></script>
     <?php } ?>

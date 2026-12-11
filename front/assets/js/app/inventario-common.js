@@ -2,6 +2,8 @@
 
 const INV_ROLES_REGISTRAR = ['Main Admin', 'Admon', 'Caja'];
 const INV_ROLES_CANCELAR = ['Main Admin', 'Admon'];
+// Pueden cambiar datos del catálogo ya capturados (Caja solo completa los vacíos)
+const INV_ROLES_CATALOGO = ['Main Admin', 'Admon'];
 const INV_MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 // Llama a la API y devuelve { ok, status, data } sin lanzar excepción por códigos HTTP
@@ -157,4 +159,83 @@ function invPaginacion(contenedorId, respuesta, alCambiar) {
     contenedor.querySelectorAll('button[data-pagina]').forEach(btn => {
         btn.addEventListener('click', () => alCambiar(Number(btn.dataset.pagina)));
     });
+}
+
+// Modal para capturar piezas por presentación y costo de referencia sin salir de la pantalla.
+// alGuardar(medicamentoActualizado) se llama tras guardar.
+function invCapturarPresentacion(medicamento, alGuardar) {
+    let modal = document.getElementById('modal_inv_presentacion');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'modal_inv_presentacion';
+        modal.tabIndex = -1;
+        modal.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="ti ti-package me-1"></i>Datos de presentación</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="fw-medium mb-3" id="inv_presentacion_nombre"></p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="inv_presentacion_piezas">Piezas por presentación</label>
+                                <input type="number" min="1" class="form-control" id="inv_presentacion_piezas" placeholder="Ej. caja de 10 tabletas = 10">
+                                <div class="form-text">Necesario para recibir en cajas completas.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="inv_presentacion_costo">Costo de referencia (por presentación)</label>
+                                <div class="input-group"><span class="input-group-text">$</span><input type="number" min="0" step="0.01" class="form-control" id="inv_presentacion_costo" placeholder="0.00"></div>
+                                <div class="form-text">Estimación para el valor del donativo; no es ingreso.</div>
+                            </div>
+                        </div>
+                        <p class="fs-12 text-muted mt-3 mb-0" id="inv_presentacion_nota"></p>
+                        <div class="text-danger fs-13 mt-2" id="inv_presentacion_error"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" id="inv_presentacion_guardar">Guardar en catálogo</button>
+                    </div>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+    }
+
+    const puedeCambiar = invTieneRol(INV_ROLES_CATALOGO);
+    const piezas = document.getElementById('inv_presentacion_piezas');
+    const costo = document.getElementById('inv_presentacion_costo');
+    const error = document.getElementById('inv_presentacion_error');
+    document.getElementById('inv_presentacion_nombre').textContent = medicamento.nombre;
+    piezas.value = medicamento.piezas_por_unidad ?? '';
+    costo.value = medicamento.costo_referencia ?? '';
+    // Caja solo completa lo que falta; lo ya capturado lo cambia administración en el catálogo
+    piezas.disabled = !puedeCambiar && !!medicamento.piezas_por_unidad;
+    costo.disabled = !puedeCambiar && medicamento.costo_referencia !== null && medicamento.costo_referencia !== undefined;
+    document.getElementById('inv_presentacion_nota').textContent = puedeCambiar
+        ? 'Se guarda en el catálogo de medicamentos (Administración → Medicamentos).'
+        : 'Se guarda en el catálogo. Un dato ya capturado solo lo cambia administración.';
+    error.textContent = '';
+
+    const guardar = document.getElementById('inv_presentacion_guardar');
+    guardar.onclick = async () => {
+        const datos = {};
+        if (!piezas.disabled && piezas.value !== '') datos.piezas_por_unidad = parseInt(piezas.value, 10);
+        if (!costo.disabled && costo.value !== '') datos.costo_referencia = Number(costo.value);
+        if (!Object.keys(datos).length) {
+            error.textContent = 'Capture al menos un dato.';
+            return;
+        }
+        guardar.disabled = true;
+        const res = await invPost(`/inventario/medicamentos/${medicamento.id}/presentacion`, datos, 'PATCH');
+        guardar.disabled = false;
+        if (!res.ok) {
+            error.innerHTML = invMensajeError(res);
+            return;
+        }
+        bootstrap.Modal.getOrCreateInstance(modal).hide();
+        alGuardar(res.data);
+    };
+    bootstrap.Modal.getOrCreateInstance(modal).show();
 }

@@ -2,6 +2,29 @@
 
 let existenciasPagina = 1;
 const existenciasNombres = {};
+// Medicamentos de la página actual, por id (para capturar costo de referencia)
+const existenciasMedicamentos = {};
+
+// Sin costo de referencia en catálogo: quien registra puede capturarlo desde aquí
+function ValorReferenciaCelda(fila) {
+    const m = fila.medicamento;
+    const sinCosto = m.costo_referencia === null || m.costo_referencia === undefined;
+    if (!invTieneRol(INV_ROLES_REGISTRAR) || (!sinCosto && !invTieneRol(INV_ROLES_CATALOGO))) {
+        return invPesos(fila.valor_referencia);
+    }
+    if (sinCosto || !m.piezas_por_unidad) {
+        return `—<br><a href="javascript:void(0);" class="fs-12 text-primary" onclick="CapturarCostoExistencia(${fila.medicamento_id})"><i class="ti ti-edit me-1"></i>Capturar costo</a>`;
+    }
+    return `${invPesos(fila.valor_referencia)}<br><a href="javascript:void(0);" class="fs-12 text-muted" onclick="CapturarCostoExistencia(${fila.medicamento_id})">Cambiar costo</a>`;
+}
+
+function CapturarCostoExistencia(medicamentoId) {
+    const m = existenciasMedicamentos[medicamentoId];
+    invCapturarPresentacion({ ...m, id: medicamentoId }, () => {
+        CargarTarjetasExistencias();
+        CargarExistencias(existenciasPagina);
+    });
+}
 
 function IniciarExistencias() {
     document.getElementById('buscar_existencia').addEventListener('input', invDebounce(() => CargarExistencias(1)));
@@ -70,6 +93,7 @@ async function CargarExistencias(pagina) {
         cuerpo.innerHTML = res.data.data.map(fila => {
             const m = fila.medicamento;
             existenciasNombres[fila.medicamento_id] = m.nombre;
+            existenciasMedicamentos[fila.medicamento_id] = m;
             const proxima = fila.proxima_caducidad
                 ? `${invFecha(fila.proxima_caducidad)} ${invBadgeLote(fila.por_caducar ? 'por-caducar' : 'vigente', invDiasHasta(fila.proxima_caducidad))}`
                 : '—';
@@ -87,7 +111,7 @@ async function CargarExistencias(pagina) {
                     </td>
                     <td class="text-center">${fila.lotes}</td>
                     <td>${proxima}</td>
-                    <td class="text-end">${invPesos(fila.valor_referencia)}</td>
+                    <td class="text-end">${ValorReferenciaCelda(fila)}</td>
                     <td class="text-end">
                         <a href="javascript:void(0);" class="btn btn-sm btn-outline-light" onclick="VerKardex(${fila.medicamento_id})"><i class="ti ti-list-details me-1"></i>Kardex</a>
                     </td>

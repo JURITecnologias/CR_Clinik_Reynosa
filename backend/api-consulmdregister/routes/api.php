@@ -442,6 +442,7 @@ Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario
     Route::post('/inventario/donativos/salidas', [\App\Http\Controllers\Inventario\DonativoController::class, 'storeSalida']);
     Route::post('/inventario/donantes', [\App\Http\Controllers\Inventario\DonanteController::class, 'store']);
     Route::put('/inventario/donantes/{id}', [\App\Http\Controllers\Inventario\DonanteController::class, 'update']);
+    Route::patch('/inventario/medicamentos/{medicamentoId}/presentacion', [\App\Http\Controllers\Inventario\InventarioController::class, 'actualizarPresentacion']);
 });
 
 Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario.roles.cancelar')), 'check.permission:modificar'])->group(function () {

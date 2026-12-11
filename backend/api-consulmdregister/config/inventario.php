@@ -17,6 +17,9 @@ return [
         'consultar' => ['Main Admin', 'Admon', 'Doctor', 'Enfermera', 'Caja'],
         'registrar' => ['Main Admin', 'Admon', 'Caja'],
         'cancelar' => ['Main Admin', 'Admon'],
+        // Pueden cambiar piezas por presentación o costo de referencia ya capturados.
+        // Los demás roles que registran (Caja) solo pueden capturarlos si están vacíos.
+        'catalogo' => ['Main Admin', 'Admon'],
     ],
 
     /*

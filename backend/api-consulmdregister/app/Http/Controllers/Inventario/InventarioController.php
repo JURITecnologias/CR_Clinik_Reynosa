@@ -179,6 +179,44 @@ class InventarioController extends Controller
         return $result;
     }
 
+    // Captura de piezas por presentación y costo de referencia desde las pantallas de inventario.
+    // Caja solo completa datos vacíos; cambiar un valor ya capturado es de administración.
+    public function actualizarPresentacion(Request $request, $medicamentoId)
+    {
+        $medicamento = Medicamento::find($medicamentoId);
+
+        if (!$medicamento) {
+            return response()->json(['error' => 'Medicamento no encontrado'], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'piezas_por_unidad' => 'nullable|integer|min:1|max:100000|required_without:costo_referencia',
+            'costo_referencia' => 'nullable|numeric|min:0|max:99999999|required_without:piezas_por_unidad',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $cambios = array_filter($validator->validated(), fn ($valor) => $valor !== null);
+        $esAdministracion = $request->authenticated_user->roles()->whereIn('name', config('inventario.roles.catalogo'))->exists();
+
+        if (!$esAdministracion) {
+            foreach (array_keys($cambios) as $campo) {
+                $actual = $medicamento->{$campo};
+                if ($actual !== null && (float) $actual !== (float) $cambios[$campo]) {
+                    return response()->json([
+                        'error' => 'Este dato ya está capturado en el catálogo; solo administración puede cambiarlo.',
+                    ], 403);
+                }
+            }
+        }
+
+        $medicamento->update($cambios);
+
+        return response()->json($medicamento);
+    }
+
     // Recetas recientes de un paciente, con lo ya entregado de cada renglón (salidas aplicadas)
     public function recetasPaciente(Request $request)
     {
