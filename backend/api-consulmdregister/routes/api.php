@@ -432,6 +432,8 @@ Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario
     Route::get('/inventario/movimientos', [\App\Http\Controllers\Inventario\InventarioController::class, 'movimientos']);
     Route::get('/inventario/lotes', [\App\Http\Controllers\Inventario\InventarioController::class, 'lotes']);
     Route::get('/inventario/recetas', [\App\Http\Controllers\Inventario\InventarioController::class, 'recetasPaciente']);
+    Route::get('/inventario/codigos/{codigo}', [\App\Http\Controllers\Inventario\CodigoBarrasController::class, 'buscar']);
+    Route::get('/inventario/medicamentos/{medicamentoId}/codigos', [\App\Http\Controllers\Inventario\CodigoBarrasController::class, 'index']);
     Route::get('/inventario/donantes', [\App\Http\Controllers\Inventario\DonanteController::class, 'index']);
     Route::get('/inventario/donantes/{id}', [\App\Http\Controllers\Inventario\DonanteController::class, 'show']);
     Route::get('/reports/donativos/mensual', [\App\Http\Controllers\Inventario\InventarioController::class, 'reporteMensualDonativos']);
@@ -443,10 +445,12 @@ Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario
     Route::post('/inventario/donantes', [\App\Http\Controllers\Inventario\DonanteController::class, 'store']);
     Route::put('/inventario/donantes/{id}', [\App\Http\Controllers\Inventario\DonanteController::class, 'update']);
     Route::patch('/inventario/medicamentos/{medicamentoId}/presentacion', [\App\Http\Controllers\Inventario\InventarioController::class, 'actualizarPresentacion']);
+    Route::post('/inventario/medicamentos/{medicamentoId}/codigos', [\App\Http\Controllers\Inventario\CodigoBarrasController::class, 'store']);
 });
 
 Route::middleware(['basic.auth', 'check.role:' . implode('|', config('inventario.roles.cancelar')), 'check.permission:modificar'])->group(function () {
     Route::post('/inventario/operaciones/{id}/cancelar', [\App\Http\Controllers\Inventario\InventarioController::class, 'cancelar']);
     Route::delete('/inventario/donantes/{id}', [\App\Http\Controllers\Inventario\DonanteController::class, 'destroy']);
+    Route::delete('/inventario/codigos/{id}', [\App\Http\Controllers\Inventario\CodigoBarrasController::class, 'destroy']);
 });
 

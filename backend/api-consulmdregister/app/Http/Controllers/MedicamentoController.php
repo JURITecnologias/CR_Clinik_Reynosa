@@ -15,7 +15,11 @@ class MedicamentoController extends Controller
 
         if ($request->has('nombre')) {
             $nombre = $request->get('nombre');
-            $query->whereRaw('LOWER(nombre) LIKE ?', ['%' . strtolower($nombre) . '%']);
+            // También encuentra el medicamento por su código de barras exacto
+            $query->where(function ($q) use ($nombre) {
+                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . strtolower($nombre) . '%'])
+                  ->orWhereHas('codigosBarras', fn ($c) => $c->where('codigo', trim((string) $nombre)));
+            });
         }
 
         return $query->paginate($perPage);
@@ -24,7 +28,7 @@ class MedicamentoController extends Controller
     //  Mostrar un medicamento específico
     public function show($id)
     {
-        $medicamento = Medicamento::query()->whereNull('deleted_at')->find($id);
+        $medicamento = Medicamento::query()->whereNull('deleted_at')->with('codigosBarras:id,medicamento_id,codigo')->find($id);
 
         if (!$medicamento) {
             return response()->json(['error' => 'Medicamento no encontrado'], 404);
@@ -109,7 +113,8 @@ class MedicamentoController extends Controller
             ->where(function ($q) use ($query) {
                 $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . strtolower($query) . '%'])
                   ->orWhereRaw('LOWER(descripcion) LIKE ?', ['%' . strtolower($query) . '%'])
-                  ->orWhereRaw('LOWER(nombre_generico) LIKE ?', ['%' . strtolower($query) . '%']);
+                  ->orWhereRaw('LOWER(nombre_generico) LIKE ?', ['%' . strtolower($query) . '%'])
+                  ->orWhereHas('codigosBarras', fn ($c) => $c->where('codigo', trim((string) $query)));
             })
             ->get();
 

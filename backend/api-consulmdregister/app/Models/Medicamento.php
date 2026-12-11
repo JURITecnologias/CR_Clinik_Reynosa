@@ -34,4 +34,9 @@ class Medicamento extends Model
     {
         return $this->hasMany(InventarioExistencia::class, 'medicamento_id');
     }
+
+    public function codigosBarras()
+    {
+        return $this->hasMany(MedicamentoCodigoBarras::class, 'medicamento_id');
+    }
 }

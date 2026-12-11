@@ -239,3 +239,96 @@ function invCapturarPresentacion(medicamento, alGuardar) {
     };
     bootstrap.Modal.getOrCreateInstance(modal).show();
 }
+
+// ---------- Códigos de barras ----------
+
+// Lo que llega de un lector o se teclea en el campo del medicamento: ¿es un código y no un nombre?
+function invPareceCodigo(texto) {
+    return /^\d{6,64}$/.test(String(texto).trim());
+}
+
+// Busca el medicamento de un código escaneado. Devuelve el medicamento, null si no está registrado
+// o undefined si falló la consulta (ya se avisó al usuario).
+async function invBuscarCodigo(codigo) {
+    const res = await invFetch('/inventario/codigos/' + encodeURIComponent(String(codigo).trim()));
+    if (res.ok) return res.data;
+    if (res.status === 404) return null;
+    invAlerta(invMensajeError(res));
+    return undefined;
+}
+
+// Conecta un campo de escaneo: el lector escribe el código y envía Enter
+function invCampoEscaneo(input, alEscanear) {
+    input.addEventListener('keydown', async e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const codigo = input.value.trim();
+        input.value = '';
+        if (codigo) await alEscanear(codigo);
+        input.focus();
+    });
+}
+
+// Código no registrado: se elige el medicamento del catálogo y se asocia. alAsociar(medicamento).
+function invAsociarCodigo(codigo, alAsociar) {
+    let modal = document.getElementById('modal_inv_codigo');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'modal_inv_codigo';
+        modal.tabIndex = -1;
+        modal.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="ti ti-barcode me-1"></i>Código no registrado</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-2">El código <strong id="inv_codigo_valor"></strong> no está en el catálogo. Elija a qué medicamento pertenece para asociarlo.</p>
+                        <input type="text" class="form-control" id="inv_codigo_buscar" placeholder="Buscar medicamento (3 letras)">
+                        <div class="list-group mt-2" id="inv_codigo_resultados" style="max-height:260px; overflow:auto"></div>
+                        <div class="text-danger fs-13 mt-2" id="inv_codigo_error"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+    }
+
+    const buscar = document.getElementById('inv_codigo_buscar');
+    const resultados = document.getElementById('inv_codigo_resultados');
+    const error = document.getElementById('inv_codigo_error');
+    document.getElementById('inv_codigo_valor').textContent = codigo;
+    buscar.value = '';
+    resultados.innerHTML = '';
+    error.textContent = '';
+
+    buscar.oninput = invDebounce(async () => {
+        const texto = buscar.value.trim();
+        if (texto.length < 3) {
+            resultados.innerHTML = '';
+            return;
+        }
+        const res = await invFetch('/medicamentos/buscar?query=' + encodeURIComponent(texto));
+        const lista = res.ok && Array.isArray(res.data) ? res.data : [];
+        resultados.innerHTML = lista.length
+            ? lista.map(m => `<a href="javascript:void(0);" class="list-group-item list-group-item-action fs-13" data-id="${m.id}">${invEscape(m.nombre)}</a>`).join('')
+            : '<div class="list-group-item text-muted fs-13">Sin resultados</div>';
+        resultados.querySelectorAll('a[data-id]').forEach(a => a.addEventListener('click', async () => {
+            const medicamento = lista.find(m => m.id === Number(a.dataset.id));
+            const res = await invPost(`/inventario/medicamentos/${medicamento.id}/codigos`, { codigo });
+            if (!res.ok) {
+                error.innerHTML = invMensajeError(res);
+                return;
+            }
+            bootstrap.Modal.getOrCreateInstance(modal).hide();
+            alAsociar(medicamento);
+        }));
+    });
+
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+    setTimeout(() => buscar.focus(), 400);
+}

@@ -66,7 +66,13 @@ $user = include(__DIR__ . '/../src/user_session.php');
 
         <!-- 2. Medicamentos recibidos -->
         <div class="card">
-            <div class="card-header"><h6 class="mb-0">2 · Medicamentos recibidos</h6></div>
+            <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <h6 class="mb-0">2 · Medicamentos recibidos</h6>
+                <div class="input-group" style="max-width:380px">
+                    <span class="input-group-text"><i class="ti ti-barcode"></i></span>
+                    <input type="text" class="form-control" id="escanear_entrada" placeholder="Escanee el código de barras" autocomplete="off">
+                </div>
+            </div>
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table border align-middle mb-2" id="tabla_renglones">

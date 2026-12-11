@@ -72,7 +72,12 @@ class InventarioController extends Controller
             $buscar = trim((string) $request->query('buscar'));
             $query->where(function ($q) use ($buscar) {
                 $q->where('m.nombre', 'like', "%$buscar%")
-                    ->orWhere('m.nombre_generico', 'like', "%$buscar%");
+                    ->orWhere('m.nombre_generico', 'like', "%$buscar%")
+                    ->orWhereExists(function ($c) use ($buscar) {
+                        $c->from('medicamento_codigos_barras as cb')
+                            ->whereColumn('cb.medicamento_id', 'e.medicamento_id')
+                            ->where('cb.codigo', $buscar);
+                    });
             });
         }
 

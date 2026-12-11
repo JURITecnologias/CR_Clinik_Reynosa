@@ -10,6 +10,8 @@ async function IniciarEntrada() {
     document.getElementById('donante').addEventListener('change', MostrarInfoDonante);
     await CargarDonantesEntrada();
     AgregarRenglonEntrada();
+    invCampoEscaneo(document.getElementById('escanear_entrada'), codigo => EscanearEntrada(codigo));
+    document.getElementById('escanear_entrada').focus();
     document.querySelector('#tabla_renglones tbody').addEventListener('click', e => {
         if (!e.target.closest('.r-capturar')) return;
         const tr = e.target.closest('tr');
@@ -103,6 +105,14 @@ function AgregarRenglonEntrada() {
         BuscarEnCatalogo(medicamento.value.trim());
         RecalcularEntrada();
     });
+    medicamento.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && invPareceCodigo(medicamento.value)) {
+            e.preventDefault();
+            const codigo = medicamento.value.trim();
+            medicamento.value = '';
+            EscanearEntrada(codigo, tr);
+        }
+    });
     tr.querySelectorAll('input').forEach(i => i.addEventListener('change', RecalcularEntrada));
     tr.querySelectorAll('.r-cantidad, .r-caducidad, .r-abierto').forEach(i => i.addEventListener('input', RecalcularEntrada));
     tr.querySelector('button').addEventListener('click', () => {
@@ -110,6 +120,33 @@ function AgregarRenglonEntrada() {
         RecalcularEntrada();
     });
     medicamento.focus();
+}
+
+// Código escaneado: coloca el medicamento en el renglón indicado, en el último vacío o en uno nuevo.
+// Si el código no está registrado, se asocia a un medicamento del catálogo y se continúa.
+async function EscanearEntrada(codigo, tr = null) {
+    const medicamento = await invBuscarCodigo(codigo);
+    if (medicamento === undefined) return;
+    if (medicamento === null) {
+        invAsociarCodigo(codigo, m => ColocarMedicamentoEntrada(m, tr));
+        return;
+    }
+    ColocarMedicamentoEntrada(medicamento, tr);
+}
+
+function ColocarMedicamentoEntrada(medicamento, tr = null) {
+    if (!tr) {
+        const filas = [...document.querySelectorAll('#tabla_renglones tbody tr')];
+        tr = filas.find(f => !f.querySelector('.r-medicamento').value.trim());
+        if (!tr) {
+            AgregarRenglonEntrada();
+            tr = document.querySelector('#tabla_renglones tbody tr:last-child');
+        }
+    }
+    entradaCatalogo.set(medicamento.nombre, medicamento);
+    tr.querySelector('.r-medicamento').value = medicamento.nombre;
+    RecalcularEntrada();
+    tr.querySelector('.r-cantidad').focus();
 }
 
 // Lee y valida un renglón; devuelve { medicamento, piezas, valor, error }

@@ -14,6 +14,7 @@ function IniciarSalida() {
         if (e.key === 'Enter') BuscarPacienteSalida();
     });
     document.getElementById('receta').addEventListener('change', RenderRenglonesReceta);
+    invCampoEscaneo(document.getElementById('escanear_salida'), codigo => EscanearSalida(codigo));
     CambiarTipoSalida();
 }
 
@@ -194,6 +195,14 @@ function AgregarRenglonSinReceta() {
 
 function EnlazarRenglon(tr) {
     const entrada = tr.querySelector('.r-medicamento');
+    entrada.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && invPareceCodigo(entrada.value)) {
+            e.preventDefault();
+            const codigo = entrada.value.trim();
+            entrada.value = '';
+            EscanearSalida(codigo, tr);
+        }
+    });
     entrada.addEventListener('input', () => {
         BuscarStock(entrada.value.trim());
         const m = salidaStock.get(entrada.value.trim());
@@ -207,6 +216,56 @@ function EnlazarRenglon(tr) {
         el.addEventListener('input', RecalcularSalida);
         el.addEventListener('change', RecalcularSalida);
     });
+}
+
+// Código escaneado. Con receta: se ubica el renglón recetado de ese medicamento (o se usa como
+// equivalente de un renglón escrito a mano); si no está en la receta se avisa. Sin receta: se agrega.
+async function EscanearSalida(codigo, trDestino = null) {
+    const medicamento = await invBuscarCodigo(codigo);
+    if (medicamento === undefined) return;
+    if (medicamento === null) {
+        invAlerta(`El código ${invEscape(codigo)} no está registrado. Asócielo en Medicamentos o al recibir el donativo.`, 'warning');
+        return;
+    }
+    salidaStock.set(medicamento.nombre, medicamento);
+    const filas = [...document.querySelectorAll('#tabla_salida tbody tr')].filter(f => f.querySelector('.r-medicamento'));
+
+    if (EsConReceta()) {
+        if (!filas.length) {
+            invAlerta('Seleccione primero al paciente y la receta.', 'warning');
+            return;
+        }
+        let tr = filas.find(f => f.dataset.medicamentoId === String(medicamento.id));
+        if (!tr) {
+            // Renglón recetado fuera de catálogo que aún no tiene equivalente
+            tr = trDestino || filas.find(f => !f.querySelector('.r-medicamento').value.trim());
+            if (!tr) {
+                invAlerta(`${invEscape(medicamento.nombre)} no está en la receta.`, 'warning');
+                return;
+            }
+            // Escaneado en la barra general: confirmar antes de entregarlo como equivalente
+            const recetado = tr.querySelector('td:nth-child(2) .fw-medium').textContent;
+            if (!trDestino && !confirm(`${medicamento.nombre} no está recetado como tal. ¿Entregarlo como equivalente de "${recetado}"?`)) return;
+            tr.querySelector('.r-medicamento').value = medicamento.nombre;
+            await PrepararRenglon(tr, medicamento.id);
+        }
+        tr.querySelector('.r-entregar').checked = true;
+        RecalcularSalida();
+        tr.querySelector('.r-cantidad').focus();
+        return;
+    }
+
+    let tr = filas.find(f => f.dataset.medicamentoId === String(medicamento.id));
+    if (!tr) {
+        tr = trDestino || filas.find(f => !f.querySelector('.r-medicamento').value.trim());
+        if (!tr) {
+            AgregarRenglonSinReceta();
+            tr = document.querySelector('#tabla_salida tbody tr:last-child');
+        }
+        tr.querySelector('.r-medicamento').value = medicamento.nombre;
+        await PrepararRenglon(tr, medicamento.id);
+    }
+    tr.querySelector('.r-cantidad').focus();
 }
 
 // Lee un renglón; devuelve null si no se entrega
