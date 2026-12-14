@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de usuario — Medicamento donado | Sistema de Gestión Clínica</title>
+<style>
+  :root{
+    --red:#c8102e;
+    --red-dark:#8f0b20;
+    --primary:#1d4ed8;
+    --primary-dark:#0f2a6b;
+    --primary-mid:#1e40af;
+    --primary-soft:#eff6ff;
+    --dark:#1f2937;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --bg:#f8fafc;
+    --blue:#2563eb;
+    --blue-soft:#eff6ff;
+    --green:#15803d;
+    --green-soft:#f0fdf4;
+    --orange:#b45309;
+    --orange-soft:#fffbeb;
+    --danger:#b91c1c;
+    --danger-soft:#fef2f2;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{
+    margin:0;
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color:var(--dark);
+    background:#fff;
+    line-height:1.6;
+  }
+  a{color:var(--blue); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .cover{
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(255,255,255,.16), transparent 60%),
+      linear-gradient(135deg, var(--primary-dark), var(--primary) 55%, #2563eb);
+    color:#fff;
+    padding:72px 24px 56px;
+  }
+  .cover-inner{max-width:1080px; margin:0 auto}
+  .eyebrow{
+    margin:0 0 18px; font-size:13px; font-weight:800; letter-spacing:.18em;
+    text-transform:uppercase; opacity:.82;
+  }
+  .cover h1{font-size:clamp(30px, 4.2vw, 52px); line-height:1.12; margin:0 0 18px; max-width:900px}
+  .cover .lead{font-size:clamp(16px, 1.7vw, 20px); max-width:820px; opacity:.94; margin:0 0 34px}
+  .meta{display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; max-width:900px}
+  .meta div{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:12px 14px}
+  .meta small{display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.72; margin-bottom:4px}
+  .meta strong{font-size:14px; font-weight:700}
+  .container{max-width:1080px; margin:0 auto; padding:0 24px}
+  .notice{
+    margin:26px auto 0; max-width:1080px; padding:0 24px;
+  }
+  .notice-inner{
+    background:var(--orange-soft); border:1px solid #fde68a; color:#78350f;
+    border-radius:14px; padding:14px 18px; font-size:14px;
+  }
+  .toc{padding:48px 0 20px; border-bottom:1px solid var(--line)}
+  .toc h2{font-size:24px; margin:0 0 6px}
+  .toc p{color:var(--muted); margin:0 0 22px}
+  .toc-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px}
+  .toc a{
+    display:flex; gap:12px; align-items:flex-start; padding:14px 16px;
+    border:1px solid var(--line); border-radius:12px; color:var(--dark);
+    background:#fff; transition:.15s ease;
+  }
+  .toc a:hover{border-color:#c7d2fe; background:#f5f7ff; text-decoration:none; transform:translateY(-1px)}
+  .toc .num{
+    flex:0 0 28px; height:28px; border-radius:999px; background:var(--primary);
+    color:#fff; font-weight:800; font-size:13px; display:grid; place-items:center;
+  }
+  section{padding:48px 0 8px; border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  .section-head{display:flex; gap:14px; align-items:flex-start; margin-bottom:18px}
+  .section-num{
+    flex:0 0 46px; height:46px; border-radius:14px; background:var(--primary);
+    color:#fff; font-weight:900; font-size:20px; display:grid; place-items:center;
+    box-shadow:0 8px 20px rgba(29,78,216,.22);
+  }
+  .section-head h2{font-size:clamp(24px, 2.8vw, 32px); line-height:1.2; margin:2px 0 0}
+  .section-head p{margin:6px 0 0; color:var(--muted); max-width:820px}
+  h3{font-size:21px; margin:34px 0 10px}
+  h4{font-size:16px; margin:22px 0 8px}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0 10px 22px; padding:0}
+  li{margin:5px 0}
+  .grid-2{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px}
+  .grid-3{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px}
+  .card{
+    border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px;
+    background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  .card h4{margin-top:0}
+  .card p:last-child{margin-bottom:0}
+  .callout{
+    border-radius:14px; padding:14px 16px; margin:18px 0; border:1px solid;
+  }
+  .callout strong{display:block; margin-bottom:4px}
+  .callout.info{background:var(--blue-soft); border-color:#bfdbfe; color:#1e3a8a}
+  .callout.success{background:var(--green-soft); border-color:#bbf7d0; color:#14532d}
+  .callout.warning{background:var(--orange-soft); border-color:#fde68a; color:#78350f}
+  .callout.danger{background:var(--danger-soft); border-color:#fecaca; color:#7f1d1d}
+  .figure{margin:20px 0 8px}
+  .figure img{
+    display:block; width:100%; height:auto; aspect-ratio:1296 / 886;
+    border:1px solid var(--line);
+    border-radius:14px; box-shadow:0 12px 30px rgba(15,23,42,.10); background:#fff;
+  }
+  .figure figcaption{
+    margin-top:8px; color:var(--muted); font-size:13px;
+  }
+  .figure figcaption b{color:var(--dark)}
+  .step{
+    display:grid; grid-template-columns:38px 1fr; gap:14px; margin:16px 0;
+    align-items:flex-start;
+  }
+  .step .bubble{
+    width:38px; height:38px; border-radius:999px; background:#111827; color:#fff;
+    font-weight:800; display:grid; place-items:center; font-size:15px;
+  }
+  .step h4{margin:2px 0 4px}
+  .step p{margin:0}
+  .table-wrap{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:12px}
+  table{border-collapse:collapse; width:100%; min-width:560px; font-size:14px}
+  th,td{padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  th{background:#f8fafc; font-weight:700; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:#475569}
+  tr:last-child td{border-bottom:0}
+  .badge{display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700}
+  .b-blue{background:#dbeafe; color:#1e40af}
+  .b-green{background:#dcfce7; color:#166534}
+  .b-orange{background:#fef3c7; color:#92400e}
+  .b-red{background:#fee2e2; color:#991b1b}
+  .b-gray{background:#f1f5f9; color:#334155}
+  .kbd{
+    display:inline-block; padding:2px 8px; border:1px solid #cbd5e1; border-bottom-width:2px;
+    border-radius:6px; background:#f8fafc; font-size:12px; font-weight:700; color:#0f172a;
+    white-space:nowrap;
+  }
+  .btn-blue{background:var(--blue); color:#fff; border-color:var(--blue)}
+  .btn-green{background:#16a34a; color:#fff; border-color:#16a34a}
+  .btn-orange{background:#f59e0b; color:#fff; border-color:#f59e0b}
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
+    font-size:12px; font-weight:700; background:#f1f5f9; color:#334155; border:1px solid #e2e8f0;
+  }
+  .faq details{
+    border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:10px 0; background:#fff;
+  }
+  .faq summary{cursor:pointer; font-weight:700; color:#0f172a}
+  .faq details[open]{background:#fbfdff}
+  .checklist{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px}
+  .checklist .card{background:#fcfdff}
+  .checklist li{list-style:none; position:relative; padding-left:24px}
+  .checklist li:before{
+    content:""; position:absolute; left:0; top:6px; width:14px; height:14px;
+    border:2px solid #94a3b8; border-radius:4px; background:#fff;
+  }
+  .back{font-size:13px; color:var(--muted); margin:22px 0 10px}
+  .footer{
+    background:#0f172a; color:#cbd5e1; padding:28px 24px; margin-top:40px; font-size:13px;
+  }
+  .footer .container{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  .small{font-size:13px; color:var(--muted)}
+  @media print{
+    .cover{background:#fff !important; color:#111 !important; padding:24px 0}
+    .cover .lead,.eyebrow,.meta small{color:#333 !important; opacity:1}
+    .meta div{border:1px solid #ddd; background:#fff}
+    .toc,.back,.footer{display:none}
+    section{page-break-before:always; border:0}
+    section:first-of-type{page-break-before:auto}
+    .figure img{box-shadow:none; border:1px solid #ddd}
+    a{color:#111; text-decoration:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="cover-inner">
+    <p class="eyebrow">Sistema de Gestión Clínica</p>
+    <h1>Manual de usuario: inventario de medicamento donado</h1>
+    <p class="lead">Guía paso a paso para recibir donativos, entregarlos a pacientes con o sin receta, consultar existencias por lote, corregir errores y obtener el reporte mensual.</p>
+    <div class="meta">
+      <div><small>Dirigido a</small><strong>Caja y administración</strong></div>
+      <div><small>Versión</small><strong>1.0</strong></div>
+      <div><small>Fecha</small><strong>14 de diciembre de 2026</strong></div>
+      <div><small>Entorno de capturas</small><strong>Demostración con datos sintéticos</strong></div>
+    </div>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="notice-inner">
+    <b>Nota sobre las capturas:</b> las pantallas de este manual se tomaron en un entorno de demostración con pacientes, donantes y medicamentos ficticios. No contienen datos reales.
+  </div>
+</div>
+
+<div class="container">
+  <nav class="toc" id="indice">
+    <h2>Contenido</h2>
+    <p>Haz clic en un tema para ir directo a la sección.</p>
+    <div class="toc-grid">
+      <a href="#antes"><span class="num">1</span><span><b>Antes de empezar</b><br><span class="small">Conceptos y roles</span></span></a>
+      <a href="#catalogo"><span class="num">2</span><span><b>Preparar el catálogo</b><br><span class="small">Piezas, costo, controlado, códigos</span></span></a>
+      <a href="#donantes"><span class="num">3</span><span><b>Donantes</b><br><span class="small">Quién dona</span></span></a>
+      <a href="#entrada"><span class="num">4</span><span><b>Entrada de donativo</b><br><span class="small">Recibir medicamento</span></span></a>
+      <a href="#existencias"><span class="num">5</span><span><b>Existencias</b><br><span class="small">Lotes, caducidad y kardex</span></span></a>
+      <a href="#salida"><span class="num">6</span><span><b>Salida de donativo</b><br><span class="small">Con receta y sin receta</span></span></a>
+      <a href="#codigos"><span class="num">7</span><span><b>Códigos de barras</b><br><span class="small">Uso del lector</span></span></a>
+      <a href="#movimientos"><span class="num">8</span><span><b>Movimientos y cancelación</b><br><span class="small">Corregir un error</span></span></a>
+      <a href="#reporte"><span class="num">9</span><span><b>Reporte mensual</b><br><span class="small">Por donante y medicamento</span></span></a>
+      <a href="#faq"><span class="num">10</span><span><b>Preguntas frecuentes</b><br><span class="small">Solución de problemas</span></span></a>
+    </div>
+  </nav>
+
+  <section id="antes">
+    <div class="section-head">
+      <div class="section-num">1</div>
+      <div>
+        <h2>Antes de empezar</h2>
+        <p>Qué controla el módulo de donativos y las reglas que aplica siempre.</p>
+      </div>
+    </div>
+
+    <p>El módulo lleva el inventario del medicamento <b>donado</b>: lo que entra (donativos), lo que sale (entregas a pacientes) y lo que queda, separado por lote y caducidad. Se encuentra en el menú lateral, sección <b>Donativos</b>.</p>
+
+    <div class="figure">
+      <img src="{{01-existencias.jpg}}" alt="Pantalla de existencias de donativos con la sección Donativos en el menú lateral">
+      <figcaption><b>Sección Donativos.</b> Existencias, Entrada, Salida, Movimientos, Donantes y Reporte. Entrada y Salida solo aparecen para Caja y administración.</figcaption>
+    </div>
+
+    <div class="grid-3">
+      <div class="card"><h4>Siempre en piezas</h4><p>La existencia se guarda en <b>piezas</b> (tabletas, cápsulas, ampolletas). Una caja se convierte a piezas con el dato <i>piezas por presentación</i> del catálogo.</p></div>
+      <div class="card"><h4>Por lote y caducidad</h4><p>Cada entrada registra lote y caducidad. Un lote <b>caducado</b> no puede entrar ni salir, y no cuenta como existencia disponible.</p></div>
+      <div class="card"><h4>Nada se borra</h4><p>Ningún movimiento se edita ni se elimina. Un error se corrige con una <b>cancelación</b> que deja los movimientos inversos (ver <a href="#movimientos">sección 8</a>).</p></div>
+      <div class="card"><h4>Sin cobro</h4><p>Lo donado se entrega <b>sin costo</b> para el paciente. El sistema separa lo donado de lo comprado: una salida de donativo solo toma existencia donada.</p></div>
+      <div class="card"><h4>Valor de referencia</h4><p>Es una <b>estimación</b> calculada con el costo de referencia del catálogo, útil para el reporte de donaciones. <b>No es ingreso ni utilidad.</b></p></div>
+      <div class="card"><h4>Responsable automático</h4><p>Cada operación queda a nombre del usuario que inició sesión, con fecha, hora, IP y folio (ED- entradas, SD- salidas, CA- cancelaciones).</p></div>
+    </div>
+
+    <h3>Roles</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rol</th><th>Puede hacer</th><th>No puede hacer</th></tr></thead>
+        <tbody>
+          <tr><td><b>Caja</b></td><td>Registrar entradas y salidas, dar de alta y editar donantes, asociar códigos de barras, capturar piezas por presentación o costo de referencia <b>cuando están vacíos</b>, consultar existencias, movimientos y reporte.</td><td>Cancelar operaciones, eliminar donantes o códigos, cambiar datos del catálogo ya capturados.</td></tr>
+          <tr><td><b>Admon / Main Admin</b></td><td>Todo lo de Caja, además de <b>cancelar</b> operaciones, cambiar piezas por presentación o costo de referencia, eliminar donantes y quitar códigos de barras.</td><td>—</td></tr>
+          <tr><td><b>Doctor / Enfermera</b></td><td>Consultar existencias, movimientos, donantes y reporte (por ejemplo, para saber si hay un medicamento antes de recetar).</td><td>Registrar entradas o salidas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="catalogo">
+    <div class="section-head">
+      <div class="section-num">2</div>
+      <div>
+        <h2>Preparar el catálogo de medicamentos</h2>
+        <p>Tres datos del catálogo hacen funcionar el inventario. Se capturan una sola vez por medicamento.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{02-catalogo.jpg}}" alt="Modal de edición de medicamento con piezas por presentación, costo de referencia y códigos de barras">
+      <figcaption><b>Administración → Medicamentos → Editar.</b> Piezas por presentación, costo de referencia y códigos de barras.</figcaption>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dato</th><th>Para qué sirve</th><th>Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td><b>Piezas por presentación</b></td><td>Convierte cajas a piezas al recibir. Sin este dato solo se puede recibir en piezas.</td><td>Caja de 10 tabletas → <b>10</b></td></tr>
+          <tr><td><b>Costo de referencia</b> (por presentación)</td><td>Calcula el valor estimado del donativo. No es precio de venta.</td><td>Caja a $38.00 → 34 piezas valen $129.20</td></tr>
+          <tr><td><b>Medicamento controlado</b></td><td>Un controlado solo puede salir <b>con receta</b>.</td><td>Tramadol, clonazepam</td></tr>
+          <tr><td><b>Códigos de barras</b></td><td>Permite escanear la caja en Entrada y Salida. Un medicamento puede tener varios códigos (distintos laboratorios).</td><td>7501000000017</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <strong>No hace falta salir de la entrada</strong>
+      Si al recibir un medicamento le falta el dato de piezas o el costo, la entrada ofrece capturarlo en el mismo renglón (ver <a href="#entrada">sección 4</a>). En Existencias también puedes capturar el costo de referencia.
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="donantes">
+    <div class="section-head">
+      <div class="section-num">3</div>
+      <div>
+        <h2>Donantes</h2>
+        <p>Toda entrada se registra a nombre de un donante: persona, empresa o institución.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{03-donantes.jpg}}" alt="Listado de donantes con tipo, contacto, entradas y valor donado">
+      <figcaption><b>Donativos → Donantes.</b> Cada donante muestra cuántas entradas tiene y el valor de referencia donado.</figcaption>
+    </div>
+
+    <ol>
+      <li>Presiona <span class="kbd">Nuevo donante</span>.</li>
+      <li>Elige el <b>tipo</b> (Persona, Empresa o Institución) y escribe el <b>nombre o razón social</b>. RFC, teléfono, contacto y notas son opcionales.</li>
+      <li>Presiona <span class="kbd">Guardar</span>.</li>
+    </ol>
+    <p>También puedes dar de alta un donante desde la pantalla de entrada con el botón <span class="kbd">+ Nuevo</span>. Un donante marcado como <b>inactivo</b> deja de aparecer al registrar entradas, pero conserva su historial. Solo administración puede eliminar un donante.</p>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="entrada">
+    <div class="section-head">
+      <div class="section-num">4</div>
+      <div>
+        <h2>Entrada de donativo</h2>
+        <p>Registrar el medicamento que se recibe en caja, uno o varios medicamentos por donativo.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img style="aspect-ratio:1296 / 1180" src="{{04-entrada.jpg}}" alt="Pantalla de entrada de donativo con tres medicamentos capturados">
+      <figcaption><b>Donativos → Entrada de donativo.</b> Datos del donativo arriba y un renglón por medicamento recibido.</figcaption>
+    </div>
+
+    <div class="step"><div class="bubble">1</div><div><h4>Datos del donativo</h4><p>Elige el <b>donante</b>. Opcionalmente escribe el documento o folio con que se recibió. La fecha de recepción es hoy por omisión y <b>Recibido por</b> es tu usuario.</p></div></div>
+    <div class="step"><div class="bubble">2</div><div><h4>Identifica el medicamento</h4><p><b>Escanea</b> la caja en el campo <i>Escanee el código de barras</i> o escribe 3 letras del nombre en el renglón y elige del catálogo. Al escanear, el sistema llena el renglón y pasa a la cantidad.</p></div></div>
+    <div class="step"><div class="bubble">3</div><div><h4>¿Viene abierto?</h4><p><b>No</b>: la cantidad se captura en <b>cajas</b> completas y el sistema la convierte a piezas. <b>Sí</b>: la cantidad se captura en <b>piezas</b> sueltas.</p></div></div>
+    <div class="step"><div class="bubble">4</div><div><h4>Cantidad, lote y caducidad</h4><p>Los tres son obligatorios. Si la caducidad está a 90 días o menos, aparece un aviso. Un medicamento ya caducado no se puede ingresar.</p></div></div>
+    <div class="step"><div class="bubble">5</div><div><h4>Revisa y registra</h4><p>Cada renglón muestra las piezas y el valor estimado; abajo están los totales. Presiona <span class="kbd">Registrar entrada</span>. Para otro medicamento usa <span class="kbd">+ Agregar otro medicamento</span> o vuelve a escanear.</p></div></div>
+
+    <h3>4.1 Medicamento sin piezas por presentación</h3>
+    <p>Si el catálogo no tiene el dato de piezas, el renglón lo marca en rojo y muestra <b>Capturar piezas por presentación</b>. Al presionarlo se abre una ventana para capturarlo; se guarda en el catálogo y la entrada continúa en cajas.</p>
+    <div class="figure">
+      <img style="aspect-ratio:1296 / 1180" src="{{05-entrada-capturar.jpg}}" alt="Ventana para capturar piezas por presentación y costo de referencia desde la entrada">
+      <figcaption><b>Datos de presentación.</b> Caja solo puede capturar datos vacíos; un dato ya capturado lo cambia administración.</figcaption>
+    </div>
+
+    <h3>4.2 Código de barras que no está registrado</h3>
+    <p>Si escaneas una caja cuyo código no existe en el catálogo, el sistema pide elegir a qué medicamento pertenece. Escribe 3 letras, elige el medicamento y el código queda asociado para las siguientes veces.</p>
+    <div class="figure">
+      <img src="{{06-entrada-codigo.jpg}}" alt="Ventana para asociar un código de barras nuevo a un medicamento del catálogo">
+      <figcaption><b>Código no registrado.</b> Al elegir el medicamento, el código se guarda y el renglón se llena.</figcaption>
+    </div>
+
+    <h3>4.3 Confirmación</h3>
+    <div class="figure">
+      <img style="aspect-ratio:1296 / 1180" src="{{07-entrada-registrada.jpg}}" alt="Confirmación de entrada registrada con su folio">
+      <figcaption><b>Entrada registrada.</b> El folio <b>ED-</b> identifica la entrada; las piezas ya están en existencias.</figcaption>
+    </div>
+
+    <div class="callout warning">
+      <strong>Todo o nada</strong>
+      Si un renglón tiene un error (caducado, sin lote, sin cantidad), no se registra ninguno. Corrige el renglón marcado y vuelve a presionar <span class="kbd">Registrar entrada</span>.
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="existencias">
+    <div class="section-head">
+      <div class="section-num">5</div>
+      <div>
+        <h2>Existencias</h2>
+        <p>Cuánto hay de cada medicamento donado, en qué lotes y cuándo caduca.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img style="aspect-ratio:1296 / 1180" src="{{08-existencias-lotes.jpg}}" alt="Existencias con el detalle de lotes de un medicamento desplegado">
+      <figcaption><b>Donativos → Existencias.</b> Disponible en piezas y su equivalente en cajas. La flecha de la izquierda despliega los lotes.</figcaption>
+    </div>
+
+    <ul>
+      <li><b>Tarjetas superiores</b>: medicamentos con existencia, piezas disponibles, lotes por caducar y valor de referencia total.</li>
+      <li><b>Aviso rojo</b>: lotes caducados. No se pueden entregar y no cuentan como disponibles.</li>
+      <li><b>Buscar</b>: por nombre, nombre genérico o <b>código de barras</b> (puedes escanear en el buscador).</li>
+      <li><b>Filtro</b>: todas las caducidades, por caducar o con lotes caducados.</li>
+      <li><b>Valor de referencia</b>: si un medicamento no tiene costo, aparece <span class="pill">Capturar costo</span>. Administración ve además <span class="pill">Cambiar costo</span>.</li>
+    </ul>
+
+    <h3>Kardex</h3>
+    <p>El botón <span class="kbd">Kardex</span> muestra todos los movimientos de un medicamento con su folio, lote, piezas, existencia antes y después, y responsable.</p>
+    <div class="figure">
+      <img src="{{09-kardex.jpg}}" alt="Kardex de un medicamento con entradas y salidas">
+      <figcaption><b>Kardex.</b> Cada renglón conserva la existencia anterior y la nueva; nada se edita ni se borra.</figcaption>
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="salida">
+    <div class="section-head">
+      <div class="section-num">6</div>
+      <div>
+        <h2>Salida de donativo</h2>
+        <p>Entregar medicamento donado a un paciente o beneficiario. Siempre en piezas y sin cobro.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <strong>Lote automático</strong>
+      El sistema toma primero el lote vigente que caduca antes y muestra debajo de cada renglón de qué lote salen las piezas. Si necesitas otro lote, elígelo en la lista <b>Lote</b>. Los lotes caducados nunca aparecen.
+    </div>
+
+    <h3>6.1 Con receta</h3>
+    <div class="figure">
+      <img src="{{10-salida-receta.jpg}}" alt="Salida con receta: paciente, receta y renglones recetados">
+      <figcaption><b>Con receta.</b> Los renglones salen de la receta. El escrito a mano se entrega con un equivalente del catálogo.</figcaption>
+    </div>
+
+    <div class="step"><div class="bubble">1</div><div><h4>Paciente</h4><p>Escribe nombre y apellido, presiona buscar y elige al paciente.</p></div></div>
+    <div class="step"><div class="bubble">2</div><div><h4>Receta</h4><p>Elige la receta. Aparece un renglón por cada medicamento recetado. Si un renglón ya se entregó antes, muestra <span class="badge b-orange">Ya entregado</span> y queda desmarcado para no entregarlo dos veces.</p></div></div>
+    <div class="step"><div class="bubble">3</div><div><h4>Medicamento a entregar</h4><p><span class="badge b-green">Del catálogo</span>: se entrega el mismo medicamento. <span class="badge b-orange">Recetado fuera de catálogo</span>: el doctor lo escribió a mano; elige un <b>equivalente</b> del inventario y queda registrado como equivalente.</p></div></div>
+    <div class="step"><div class="bubble">4</div><div><h4>Piezas</h4><p>Escribe cuántas piezas entregas. Si no alcanza la existencia, el renglón lo indica en rojo.</p></div></div>
+    <div class="step"><div class="bubble">5</div><div><h4>Registra</h4><p>Presiona <span class="kbd">Registrar salida</span>. El folio <b>SD-</b> identifica la entrega.</p></div></div>
+
+    <h3>6.2 Sin receta</h3>
+    <div class="figure">
+      <img src="{{11-salida-sin-receta.jpg}}" alt="Salida sin receta con un medicamento controlado bloqueado">
+      <figcaption><b>Sin receta.</b> El paciente o beneficiario es obligatorio. Un medicamento <b>controlado</b> queda bloqueado.</figcaption>
+    </div>
+    <ol>
+      <li>Selecciona <span class="kbd">Sin receta</span>.</li>
+      <li>Busca y elige al <b>paciente o beneficiario</b>. Debe estar registrado en <b>Pacientes</b>; si no aparece, pide que lo registren.</li>
+      <li>Escanea o escribe cada medicamento y sus piezas. Usa <span class="kbd">+ Agregar medicamento</span> para más renglones.</li>
+      <li>Presiona <span class="kbd">Registrar salida</span>.</li>
+    </ol>
+
+    <div class="figure">
+      <img src="{{12-salida-registrada.jpg}}" alt="Confirmación de salida registrada con su folio">
+      <figcaption><b>Salida registrada.</b> Folio, piezas entregadas, paciente y responsable.</figcaption>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mensaje</th><th>Qué significa</th><th>Qué hacer</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-red">Controlado: solo con receta</span></td><td>El medicamento está marcado como controlado.</td><td>Hacer la salida con la receta que lo prescribe.</td></tr>
+          <tr><td><span class="badge b-red">Existencia insuficiente</span></td><td>No hay suficientes piezas vigentes.</td><td>Entregar lo disponible o revisar Existencias.</td></tr>
+          <tr><td><span class="badge b-red">Elija un medicamento con existencia</span></td><td>El medicamento no tiene existencia donada o no se eligió.</td><td>Elegir otro equivalente con existencia.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="codigos">
+    <div class="section-head">
+      <div class="section-num">7</div>
+      <div>
+        <h2>Códigos de barras</h2>
+        <p>El lector escribe el código y presiona Enter por ti. Funciona con cualquier lector USB o Bluetooth en modo teclado.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pantalla</th><th>Al escanear un código registrado</th><th>Si el código no está registrado</th></tr></thead>
+        <tbody>
+          <tr><td><b>Medicamentos</b> (editar)</td><td>Se agrega a la lista de códigos del medicamento.</td><td>—</td></tr>
+          <tr><td><b>Entrada</b></td><td>Llena un renglón con el medicamento y pasa a la cantidad.</td><td>Pide elegir el medicamento y asocia el código.</td></tr>
+          <tr><td><b>Salida sin receta</b></td><td>Agrega el medicamento con su existencia, o va a su renglón si ya está.</td><td>Muestra un aviso: asócielo en Medicamentos o en una entrada.</td></tr>
+          <tr><td><b>Salida con receta</b></td><td>Va al renglón recetado de ese medicamento. Si no está recetado tal cual, pregunta si se entrega como equivalente; si no hay a cuál, avisa que no está en la receta.</td><td>Muestra el mismo aviso.</td></tr>
+          <tr><td><b>Existencias</b></td><td>Filtra la tabla a ese medicamento.</td><td>La tabla queda vacía.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warning">
+      <strong>El código no trae lote ni caducidad</strong>
+      Los códigos de las cajas (EAN-13) identifican el producto, no el lote. Lote y caducidad se siguen capturando a mano en la entrada.
+    </div>
+    <p>Un código pertenece a un solo medicamento. Si intentas asociar un código que ya es de otro medicamento, el sistema lo rechaza y te dice a cuál pertenece. Solo administración puede quitar un código.</p>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="movimientos">
+    <div class="section-head">
+      <div class="section-num">8</div>
+      <div>
+        <h2>Movimientos y cancelación</h2>
+        <p>Consultar cualquier entrada, salida o cancelación, y corregir un error sin borrar nada.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{13-movimientos.jpg}}" alt="Listado de operaciones con folio, tipo, fecha, responsable y estatus">
+      <figcaption><b>Donativos → Movimientos.</b> Filtra por folio, tipo, estatus y rango de fechas.</figcaption>
+    </div>
+
+    <div class="figure">
+      <img src="{{14-detalle.jpg}}" alt="Detalle de una salida con lotes, existencias y medicamento equivalente">
+      <figcaption><b>Detalle.</b> Renglones con lote, caducidad, piezas, existencia antes y después, valor de referencia y, en salidas con receta, el medicamento recetado cuando se entregó un equivalente.</figcaption>
+    </div>
+
+    <h3>Cancelar una operación (solo administración)</h3>
+    <div class="figure">
+      <img src="{{15-cancelar.jpg}}" alt="Ventana de cancelación con motivo obligatorio">
+      <figcaption><b>Cancelación.</b> El motivo es obligatorio. La operación original queda marcada como <b>Cancelada</b> y se crea un folio <b>CA-</b> con los movimientos inversos.</figcaption>
+    </div>
+    <ol>
+      <li>Abre el detalle con <span class="kbd">Ver</span>.</li>
+      <li>Presiona <span class="kbd">Cancelar operación</span>, escribe el motivo y confirma.</li>
+      <li>Si era una entrada, las piezas salen del lote. Si era una salida, las piezas regresan a sus lotes.</li>
+      <li>Si hace falta, registra de nuevo la operación correcta.</li>
+    </ol>
+    <div class="callout danger">
+      <strong>Una entrada ya entregada no se puede cancelar</strong>
+      Si ya salieron piezas de ese lote, el sistema no permite cancelar la entrada y explica cuántas quedan. Cancela primero las salidas equivocadas o registra la corrección con administración.
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="reporte">
+    <div class="section-head">
+      <div class="section-num">9</div>
+      <div>
+        <h2>Reporte mensual de donativos</h2>
+        <p>Lo recibido y lo entregado en un mes, por donante y por medicamento.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="{{16-reporte.jpg}}" alt="Reporte mensual con tarjetas de totales y tablas por donante y por medicamento">
+      <figcaption><b>Donativos → Reporte de Donativos.</b> Elige mes y año; <span class="kbd">Exportar CSV</span> descarga el reporte para Excel.</figcaption>
+    </div>
+    <ul>
+      <li>Solo cuentan las operaciones <b>aplicadas</b>; las canceladas no aparecen.</li>
+      <li>Los valores son <b>de referencia</b>, calculados con el costo del catálogo. No forman parte de ingresos, ventas ni utilidad.</li>
+    </ul>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <section id="faq">
+    <div class="section-head">
+      <div class="section-num">10</div>
+      <div>
+        <h2>Preguntas frecuentes</h2>
+        <p>Problemas comunes y cómo resolverlos.</p>
+      </div>
+    </div>
+
+    <div class="faq">
+      <details>
+        <summary>No me deja recibir en cajas.</summary>
+        <p>Al medicamento le falta <b>piezas por presentación</b>. Presiona <b>Capturar piezas por presentación</b> en el mismo renglón, o registra la cantidad en piezas marcando <b>¿Viene abierto? Sí</b>.</p>
+      </details>
+      <details>
+        <summary>¿Dónde cambio el valor de referencia?</summary>
+        <p>El valor sale del <b>costo de referencia</b> del medicamento. Administración lo cambia en <b>Medicamentos → Editar</b> o en <b>Existencias → Cambiar costo</b>. Caja solo puede capturarlo si está vacío.</p>
+      </details>
+      <details>
+        <summary>El paciente no aparece en la salida.</summary>
+        <p>La búsqueda usa nombre y apellido del registro de <b>Pacientes</b>. Si no existe, debe registrarse primero en Pacientes.</p>
+      </details>
+      <details>
+        <summary>Me equivoqué en una entrada o salida.</summary>
+        <p>Pide a administración que la cancele desde <b>Movimientos</b> con el motivo, y vuelve a registrarla correctamente.</p>
+      </details>
+      <details>
+        <summary>Un lote aparece en rojo como caducado.</summary>
+        <p>Ese lote ya no se puede entregar y no cuenta en la existencia disponible. Retíralo físicamente según el procedimiento de la clínica.</p>
+      </details>
+      <details>
+        <summary>El lector no hace nada al escanear.</summary>
+        <p>Haz clic primero en el campo <b>Escanee el código de barras</b> para que tenga el cursor. Si el código no está registrado, la pantalla lo indica.</p>
+      </details>
+      <details>
+        <summary>“El código ya pertenece a otro medicamento”.</summary>
+        <p>Un código solo puede tener un medicamento. Revisa en Medicamentos cuál lo tiene; si está mal asociado, administración puede quitarlo.</p>
+      </details>
+    </div>
+    <p class="back"><a href="#indice">↑ Volver al índice</a></p>
+  </section>
+
+  <div class="callout success" style="margin-top:28px">
+    <strong>Recordatorio final</strong>
+    Todo lo que se registra queda a tu nombre y no se borra. Revisa medicamento, lote, caducidad y piezas antes de presionar <b>Registrar</b>; si te equivocas, pide la cancelación a administración.
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div><b>Sistema de Gestión Clínica</b> · Manual de usuario v1.0 · 14 de diciembre de 2026</div>
+    <div>Inventario de medicamento donado: entradas, salidas, existencias y reporte</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function jumpToHash() {
+    if (!location.hash || location.hash.length < 2) return;
+    var target;
+    try {
+      target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch (error) {
+      return;
+    }
+    if (target) {
+      target.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }
+  }
+  window.addEventListener('load', function () {
+    jumpToHash();
+    requestAnimationFrame(jumpToHash);
+  });
+  window.addEventListener('hashchange', jumpToHash);
+})();
+</script>
+
+</body>
+</html>

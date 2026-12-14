@@ -78,11 +78,11 @@ $user = include(__DIR__ . '/../src/user_session.php');
                     <table class="table border align-middle mb-2" id="tabla_renglones">
                         <thead class="table-light">
                             <tr>
-                                <th style="min-width:280px">Medicamento <span class="text-danger">*</span></th>
+                                <th style="min-width:220px">Medicamento <span class="text-danger">*</span></th>
                                 <th class="text-center">¿Viene abierto?</th>
-                                <th style="width:160px">Cantidad <span class="text-danger">*</span></th>
-                                <th style="width:130px">Lote <span class="text-danger">*</span></th>
-                                <th style="width:160px">Caducidad <span class="text-danger">*</span></th>
+                                <th style="min-width:150px">Cantidad <span class="text-danger">*</span></th>
+                                <th style="min-width:120px">Lote <span class="text-danger">*</span></th>
+                                <th style="min-width:140px">Caducidad <span class="text-danger">*</span></th>
                                 <th class="text-end">Piezas</th>
                                 <th class="text-end">Valor estimado</th>
                                 <th></th>

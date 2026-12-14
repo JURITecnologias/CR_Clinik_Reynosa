@@ -303,6 +303,21 @@ function userHasAnyRole($user, $roles)
                             <i class="ti ti-alert-triangle"></i><span>Emergencias</span>
                         </a>
                     </li>
+                    <li>
+                        <a href="/manual/manual-donativos.html" target="_blank" rel="noopener">
+                            <i class="ti ti-gift"></i><span>Donativos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/manual/manual-donativos.html#entrada" target="_blank" rel="noopener">
+                            <i class="ti ti-package-import"></i><span>Entrada de donativo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/manual/manual-donativos.html#salida" target="_blank" rel="noopener">
+                            <i class="ti ti-package-export"></i><span>Salida de donativo</span>
+                        </a>
+                    </li>
                     <?php
                         $env = CR_CLINIK_ENV;
                         if (!$env || strtolower($env) === 'local') {
