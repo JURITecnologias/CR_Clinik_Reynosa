@@ -298,6 +298,10 @@ if ($LASTEXITCODE -eq 0) {
             'api/inventario/lotes',
             'api/inventario/recetas',
             'api/inventario/donantes',
+            'api/inventario/codigos/{codigo}',
+            'api/inventario/codigos/{id}',
+            'api/inventario/medicamentos/{medicamentoId}/codigos',
+            'api/inventario/medicamentos/{medicamentoId}/presentacion',
             'api/ordenes-clinicas/{id}/consumibles/aplicar',
             'api/consumibles/{consumible_uuid}/movimientos'
         )

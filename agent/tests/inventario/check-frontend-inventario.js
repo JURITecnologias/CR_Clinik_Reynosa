@@ -27,7 +27,7 @@ const pantallas = {
 };
 
 // IDs generados en tiempo de ejecución (no están en el HTML)
-const dinamicos = /^(row_|spinner_|success_|waring_error_|btn_remove_|lotes_)/;
+const dinamicos = /^(row_|spinner_|success_|waring_error_|btn_remove_|lotes_|modal_inv_|inv_)/;
 
 // IDs de la página + partials que se incluyen siempre
 const partials = ['main.php', 'header.php', 'footer.php', 'sidebar.php', 'loading-section.php']

@@ -265,7 +265,8 @@ function invCampoEscaneo(input, alEscanear) {
         const codigo = input.value.trim();
         input.value = '';
         if (codigo) await alEscanear(codigo);
-        input.focus();
+        // No devolver el foco aquí: al escanear se pasa a la cantidad, o el modal de
+        // código desconocido enfoca su búsqueda. El campo conserva el foco si nada lo movió.
     });
 }
 
