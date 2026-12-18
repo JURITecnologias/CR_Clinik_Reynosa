@@ -105,6 +105,8 @@ $user = include(__DIR__ . '/../src/user_session.php');
                                     <th>Nombre</th>
                                     <th>Nombre Genérico</th>
                                     <th>Presentación</th>
+                                    <th class="text-center">Pzas por presentación</th>
+                                    <th class="text-end">Costo de referencia</th>
                                     <th>Controlado</th>
                                     <th></th>
                                 </tr>
@@ -201,6 +203,27 @@ $user = include(__DIR__ . '/../src/user_session.php');
                         <label for="unidad" class="form-label">Unidad</label>
                         <input type="text" class="form-control" id="unidad" placeholder="Unidad" id="unidad">
                     </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="piezas_por_unidad" class="form-label">Piezas por presentación</label>
+                            <input type="number" min="1" class="form-control" id="piezas_por_unidad" placeholder="Ej. caja de 10 tabletas = 10">
+                            <div class="form-text">Necesario para recibir donativos en cajas completas.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="costo_referencia" class="form-label">Costo de referencia (por presentación)</label>
+                            <input type="number" min="0" step="0.01" class="form-control" id="costo_referencia" placeholder="0.00">
+                            <div class="form-text">Estimación para valorar donativos; no es precio de venta.</div>
+                        </div>
+                    </div>
+                    <div class="mb-3" id="codigos_barras_seccion">
+                        <label for="nuevo_codigo_barras" class="form-label"><i class="ti ti-barcode me-1"></i>Códigos de barras</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="nuevo_codigo_barras" placeholder="Escanee o escriba el código y presione Enter" autocomplete="off">
+                            <button type="button" class="btn btn-outline-primary" onclick="AgregarCodigoBarras()">Agregar</button>
+                        </div>
+                        <div class="form-text">Un medicamento puede tener varios códigos (por ejemplo, de distintos laboratorios).</div>
+                        <div class="d-flex flex-wrap gap-2 mt-2" id="lista_codigos_barras"></div>
+                    </div>
                     <div class="mb-3">
                         <label for="controlado" class="form-label">Medicamento Controlado</label>
                         <select class="form-select" id="controlado">
@@ -247,6 +270,15 @@ $user = include(__DIR__ . '/../src/user_session.php');
                 </div>
                 <div class="">
                     Unidad: <span id="view_unidad"></span>
+                </div>
+                <div class="">
+                    Piezas por presentación: <span id="view_piezas_por_unidad"></span>
+                </div>
+                <div class="">
+                    Costo de referencia: <span id="view_costo_referencia"></span>
+                </div>
+                <div class="">
+                    Códigos de barras: <span id="view_codigos_barras"></span>
                 </div>
                 <div class="">
                     Medicamento Controlado: <span id="view_controlado"></span>

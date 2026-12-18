@@ -28,5 +28,9 @@ class RolePermissionSeeder extends Seeder
         $verPermission = Permissions::where('name', 'ver')->first();
         $enfermera->permissions()->sync([$verPermission->id]);
 
+        // Caja registra entradas y salidas de inventario
+        $caja = Role::where('name', 'Caja')->first();
+        $caja?->permissions()->sync(Permissions::whereIn('name', ['ver', 'escribir'])->pluck('id'));
+
     }
 }

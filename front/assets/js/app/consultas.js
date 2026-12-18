@@ -1028,7 +1028,13 @@ async function LoadConsulta(p, showDeleteButton = true) {
                 renderServicioMedicoCard(servicio, showDeleteButton);
             });
         }
-        updateRecetaButtonsState();
+
+        try {
+            updateRecetaButtonsState();
+        } catch (error) {
+            
+        }
+       
 
         renderPacienteBasicInfo(consulta.paciente);
         renderPacienteHistorialMedico(consulta.paciente.historial_medico ? consulta.paciente.historial_medico[0] : null);
